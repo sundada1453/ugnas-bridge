@@ -7,10 +7,10 @@
  * - /open/*、跨域：不拦截（直达跳转语义不变）
  * - 认证注意：仅缓存 200 响应；不含凭据 body 的接口（健康/应用/卡片/书签清单）
  */
-const VERSION = 'v2.1d-1';
+const VERSION = 'v2.1e-1';
 const SHELL_CACHE = `shell-${VERSION}`;
 const API_CACHE = `api-${VERSION}`;
-const SHELL = ['/', '/manifest.json', '/icons/appicon-192.png', '/icons/appicon-512.png'];
+const SHELL = ['/', '/manifest.json', '/static/app.css', '/static/app.js', '/icons/appicon-192.png', '/icons/appicon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

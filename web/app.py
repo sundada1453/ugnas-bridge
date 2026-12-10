@@ -87,6 +87,19 @@ def index():
     return JSONResponse({"ok": True, "service": "ugnas-bridge", "ui": "not built yet"})
 
 
+@app.get("/static/{name:path}")
+def static_asset(name: str):
+    """零构建静态资源（app.css / app.js）：只允许 STATIC_DIR 下的普通文件。"""
+    base = os.path.realpath(STATIC_DIR)
+    p = os.path.realpath(os.path.join(base, name))
+    if not p.startswith(base + os.sep) or not os.path.isfile(p):
+        return JSONResponse({"ok": False, "error": "not found"}, status_code=404)
+    ext = p.rsplit(".", 1)[-1].lower()
+    ctype = {"css": "text/css; charset=utf-8", "js": "application/javascript; charset=utf-8",
+             "map": "application/json", "svg": "image/svg+xml", "png": "image/png"}.get(ext, "application/octet-stream")
+    return FileResponse(p, media_type=ctype)
+
+
 @app.get("/manifest.json")
 def pwa_manifest():
     """PWA manifest（docs/30 D3）。"""
