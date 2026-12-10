@@ -1,5 +1,31 @@
 # CHANGELOG
 
+## v2.0.2（2026-12-10）
+### 修复
+- **P0 四态同步在 Sun-Panel 2.0.2 全面失效**：卡片枚举原走非官方内部接口
+  `POST /api/panel/itemIconGroup/getList` + `/api/panel/itemIcon/getListByGroupId`，
+  升级后面板返回 404「Not Found」，前端报
+  `面板卡片枚举失败: list_groups: Expecting value: line 1 column 1 (char 0)`，
+  预览被锁成「数据源过期」、apply 一律 409。
+- **改法**：新增 `sunpanel/enumerate.py`，候选集 = 发现端口 ∪ 手动绑定 ∪ v1 遗产 ∪ 本地 cards 表，
+  逐个 `POST /openapi/v1/item/getInfoByOnlyName`（官方契约）校验存在性；
+  `web/api/sync.py::_load_cards` 优先用它（meta 里标 `enumerator=openapi`），
+  内部枚举降级为老面板兜底。面板再升级也不受影响。
+- **P0 加密种子跟容器走、重建即失联**：`core/crypto.py` 原来用
+  `/etc/machine-id` + `os.uname().nodename` 派生密钥，容器 hostname 默认是容器 ID，
+  `docker compose up` 重建后所有已加密配置永久不可解（实测 `/api/config` 500 InvalidTag）。
+  现在种子优先取 `UGNAS_BRIDGE_SEED` 环境变量，其次状态目录 `seed` 文件（0600，随 state 卷持久化），
+  再退老的 machine-id + hostname 算法；同进程内缓存，避免状态目录不可写时反复换种子。
+- 删除不再阻断整批：删除仍走内部接口，不可用时只在结果里标失败（原逻辑已如此，本次加以说明）。
+- 版本号 `2.0.2`。
+
+### 新增
+- `tests/test_enumerate_openapi.py`：official-OpenAPI 枚举的单元测试（命中/缺失/异常/空候选）。
+- `docs/28-SunPanel2.0.2适配.md`：本次改动的背景、接口对照、部署与回滚。
+
+### 部署提示
+- 源码挂载部署（不重建镜像）时：`/app` 挂源码（只读）即可，`PYTHONDONTWRITEBYTECODE=1`；
+  state/logs 仍各自挂卷；`seed` 文件必须与 `ugnas_bridge.db` 一起留在 state 卷里。
 ## v2.0.1（2026-10-31）
 ### 修复
 - **四态误判 P0**：四态判定接入 `discover/host_probe.py` 宿主 TCP 探测（tailscale 容器 netns=host 跳板）+ `health` up 端口第三层兜底；宿主网络/容器扫描漏网端口不再被误判 `expired`。

@@ -9,3 +9,4 @@ state/*.db-journal
 logs/
 prototype/
 .DS_Store
+seed

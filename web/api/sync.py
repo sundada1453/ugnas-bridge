@@ -21,6 +21,7 @@ from fastapi.responses import JSONResponse
 from store.db import connect
 from sunpanel.diff import Card, DiscoveredApp, diff, summarize
 from sunpanel.client import SunPanelClient
+from sunpanel.enumerate import candidate_names
 from service.sync_service import SyncService
 from web.api.config import get_cfg
 
@@ -121,26 +122,54 @@ def _save_cards(cards):
         c.close()
 
 
-def _panel():
+def _load_cards(apps=None, manual=None, require_live: bool = False):
+    """返回 (cards, meta)。meta.source ∈ {panel, local}，local 表示快照可能过期。
+
+    v2.0.2 适配：优先用官方 OpenAPI 按 onlyName 精确枚举（sunpanel/enumerate.py），
+    不依赖面板内部接口；内部枚举仅作老面板兜底。
+    """
     sp = get_cfg("sunpanel") or {}
     admin = get_cfg("sunpanel_admin") or {}
-    if not sp.get("base"):
-        return None, sp, admin
-    from sunpanel.internal import PanelInternal
-    return PanelInternal(sp["base"], user=admin.get("user", ""), cred=admin.get("cred", "")), sp, admin
-
-
-def _load_cards(require_live: bool = False):
-    """内部抽象：返回 (cards, meta)。meta.source ∈ {panel, local}，local 表示快照可能过期。"""
-    pi, sp, admin = _panel()
     errors = []
-    if pi is None:
+    if not sp.get("base"):
         errors.append("Sun-Panel 未配置")
         if require_live:
             raise RuntimeError("；".join(errors))
         cards = _local_cards()
         return cards, {"source": "local", "stale": True, "count": len(cards), "errors": errors,
                        "admin_configured": bool(admin.get("user"))}
+
+    # 候选端口 = 发现到的应用 ∪ 手动绑定 ∪ v1 遗产 ∪ 本地卡片表（自愈：面板里还在就能再查回来）
+    ports = set()
+    for a in (apps or []):
+        try:
+            ports.add(int(a.port))
+        except Exception:  # noqa: BLE001
+            pass
+    for p in (manual or set()):
+        try:
+            ports.add(int(p))
+        except Exception:  # noqa: BLE001
+            pass
+    ports |= _legacy_ports()
+    ports |= {c.port for c in _local_cards() if c.port}
+    names = candidate_names(ports)
+
+    if sp.get("token"):
+        from sunpanel.client import SunPanelClient
+        from sunpanel.enumerate import enumerate_cards
+        cards, emeta = enumerate_cards(SunPanelClient(sp["base"], sp["token"]), names)
+        if emeta["healthy"]:
+            _save_cards(cards)
+            return cards, {"source": "panel", "stale": False, "count": len(cards),
+                           "skipped_no_name": 0, "skipped_unmanaged": 0,
+                           "enumerator": "openapi", "checked": emeta["checked"],
+                           "missing": len(emeta["missing"]), "errors": [],
+                           "admin_configured": bool(admin.get("user"))}
+        errors.append("OpenAPI 枚举异常: " + "；".join(emeta["errors"][:3]))
+
+    from sunpanel.internal import PanelInternal
+    pi = PanelInternal(sp["base"], user=admin.get("user", ""), cred=admin.get("cred", ""))
     try:
         items = pi.list_cards()
         if items is None:
@@ -192,7 +221,7 @@ def preview():
         return JSONResponse({"success": False, "error": "Sun-Panel 未配置，请先在设置页配置面板地址与 OpenAPI Token"},
                             status_code=400)
     apps, manual = _load_apps()
-    cards, meta = _load_cards(require_live=False)
+    cards, meta = _load_cards(apps=apps, manual=manual, require_live=False)
     live_ports, live_meta = _live_ports()
     legacy_ports = _legacy_ports()
     rows = diff(apps, cards, manual_ports=set(manual) | live_ports | legacy_ports)
@@ -220,7 +249,7 @@ async def apply(request: Request):
                             status_code=400)
     apps, manual = _load_apps()
     try:
-        cards, meta = _load_cards(require_live=True)
+        cards, meta = _load_cards(apps=apps, manual=manual, require_live=True)
     except RuntimeError as e:
         return JSONResponse({"success": False,
                              "error": "面板卡片枚举失败，已阻止执行（避免重复建卡）：" + str(e)},
