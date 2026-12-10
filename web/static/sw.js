@@ -40,6 +40,24 @@ self.addEventListener('fetch', (e) => {
 });
 
 async function staticStrategy(req) {
+  const url = new URL(req.url);
+  const isShell = req.mode === 'navigate' || url.pathname === '/' || url.pathname === '/manifest.json';
+  // 前端壳/样式/脚本：network-first，保证改完刷新就看到（开发与改动期必需）；
+  // 离线时再回缓存。图标等其它静态资源保持 cache-first。
+  if (isShell || url.pathname.startsWith('/static/')) {
+    try {
+      const res = await fetch(req);
+      if (res.ok && res.type === 'basic') {
+        const c = await caches.open(SHELL_CACHE);
+        c.put(req, res.clone());
+      }
+      return res;
+    } catch (err) {
+      const hit = await caches.match(req) || (req.mode === 'navigate' ? await caches.match('/') : null);
+      if (hit) return hit;
+      throw err;
+    }
+  }
   const hit = await caches.match(req);
   if (hit) return hit;
   try {
@@ -50,11 +68,6 @@ async function staticStrategy(req) {
     }
     return res;
   } catch (err) {
-    // 导航离线 → 回应用壳
-    if (req.mode === 'navigate') {
-      const shell = await caches.match('/');
-      if (shell) return shell;
-    }
     throw err;
   }
 }
