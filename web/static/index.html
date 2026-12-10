@@ -70,6 +70,7 @@ tbody tr:hover{background:rgba(255,255,255,.02)}
 .toolbar .search{max-width:230px}
 .toolbar select{width:auto;min-width:110px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip.down{border-color:rgba(239,68,68,.45);color:#fca5a5;background:var(--red-bg)}
 .chip{padding:4px 10px;border-radius:999px;font-size:.8rem;border:1px solid var(--border);color:var(--muted)}
 .chip b{color:var(--text)}
 .chip.new b{color:var(--green)}.chip.upd b{color:var(--amber)}.chip.exp b{color:var(--red)}.chip.same b{color:var(--gray)}.chip.unk b{color:#e6a700}
@@ -109,14 +110,14 @@ tbody tr:hover{background:rgba(255,255,255,.02)}
 .qcard .st.up{background:var(--green)}.qcard .st.down{background:var(--red)}.qcard .st.off{background:var(--gray)}
 .qcard .direct{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(255,255,255,.92);color:#0b1a10;font-weight:700;font-size:.82rem;border-radius:9px;padding:7px 0;text-align:center;opacity:0;transform:translateY(6px);transition:.18s}
 .qcard:hover .direct{opacity:1;transform:translateY(0)}
-.grad-net{background:linear-gradient(135deg,#16a34a,#0d9488)}
-.grad-media{background:linear-gradient(135deg,#7c3aed,#c026d3)}
-.grad-tool{background:linear-gradient(135deg,#2563eb,#0891b2)}
-.grad-proxy{background:linear-gradient(135deg,#ea580c,#d97706)}
-.grad-secure{background:linear-gradient(135deg,#4338ca,#1d4ed8)}
-.grad-sync{background:linear-gradient(135deg,#059669,#0284c7)}
-.grad-search{background:linear-gradient(135deg,#ca8a04,#ea580c)}
-.grad-misc{background:linear-gradient(135deg,#475569,#334155)}
+.grad-net{background:linear-gradient(135deg,#16302a,#123528);border:1px solid rgba(255,255,255,.06)}
+.grad-media{background:linear-gradient(135deg,#241f38,#2a2040);border:1px solid rgba(255,255,255,.06)}
+.grad-tool{background:linear-gradient(135deg,#1b263c,#16283a);border:1px solid rgba(255,255,255,.06)}
+.grad-proxy{background:linear-gradient(135deg,#33241a,#2c2618);border:1px solid rgba(255,255,255,.06)}
+.grad-secure{background:linear-gradient(135deg,#212741,#1b1f38);border:1px solid rgba(255,255,255,.06)}
+.grad-sync{background:linear-gradient(135deg,#16302c,#14302e);border:1px solid rgba(255,255,255,.06)}
+.grad-search{background:linear-gradient(135deg,#332c1c,#2f2a1a);border:1px solid rgba(255,255,255,.06)}
+.grad-misc{background:linear-gradient(135deg,#22242a,#1e2026);border:1px solid rgba(255,255,255,.06)}
 .ring-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .ring-card{display:flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
 .ring{position:relative;width:52px;height:52px;flex:none}
@@ -127,9 +128,9 @@ tbody tr:hover{background:rgba(255,255,255,.02)}
 .app-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .acard{position:relative;background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:.18s}
 .acard:hover{border-color:#3d3d45;transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.4)}
-.acard .top{height:86px;display:flex;align-items:center;justify-content:center;position:relative}
-.acard .top .icon{width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#fff;backdrop-filter:blur(2px);overflow:hidden}
-.acard .top .icon img{width:60%;height:60%;object-fit:contain}
+.acard .top{height:58px;display:flex;align-items:center;justify-content:flex-start;padding:0 14px;position:relative;background:var(--bg3)!important}
+.acard .top .icon{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#fff;backdrop-filter:blur(2px);overflow:hidden}
+.acard .top .icon img{width:64%;height:64%;object-fit:contain}
 .acard .st{position:absolute;top:10px;right:10px;width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,.5)}
 .acard .st.up{background:var(--green)}.acard .st.down{background:var(--red)}.acard .st.off{background:var(--gray)}
 .acard .body{padding:12px 14px 14px}
@@ -137,6 +138,7 @@ tbody tr:hover{background:rgba(255,255,255,.02)}
 .acard .ds{font-size:.76rem;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acard .meta{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
 .acard .actions{display:flex;gap:8px;margin-top:12px}
+.acard .actions .go.hover{background:var(--bg3);color:var(--muted);border:1px solid var(--border)}
 .acard .actions .go{flex:1;background:var(--blue);color:#fff;font-weight:700;font-size:.84rem;border-radius:8px;padding:8px 0;text-align:center;cursor:pointer;transition:.15s}
 .acard .actions .go:hover{filter:brightness(1.12)}
 .acard .actions .menu{width:36px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;font-weight:800;letter-spacing:1px}
@@ -168,6 +170,21 @@ tbody tr:hover{background:rgba(255,255,255,.02)}
 .mtabs button.on{color:var(--blue)}
 .mtabs button .i{font-size:1.15rem;line-height:1}
 .mtabs{padding-bottom:env(safe-area-inset-bottom)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:2px 0 8px;font-size:.82rem;color:var(--muted)}
+.legend .lg{display:flex;align-items:center;gap:6px}
+.legend .lg b{color:var(--text);font-weight:600}
+.readonly{font-size:.78rem;color:var(--muted2);border-left:2px solid var(--border);padding-left:10px;margin-bottom:12px}
+.pw-eye{background:var(--bg3);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 10px;font-size:.76rem;margin-left:8px;white-space:nowrap}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.row label{width:118px;flex:0 0 auto;color:var(--muted);font-size:.85rem}
+.row input,.row select{flex:1 1 220px;min-width:0}
+.pgrow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pgact{display:flex;align-items:center;gap:8px;padding-top:6px}
+.bm-grid{grid-template-columns:repeat(4,1fr)}
+.acard .nm-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acard .nm-p{flex:0 0 auto;color:var(--blue);font-family:ui-monospace,monospace;font-size:.8rem;font-weight:400}
+@media(max-width:1100px){.bm-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.bm-grid{grid-template-columns:1fr}}
 @media(max-width:860px){.grid4{grid-template-columns:repeat(2,1fr)}.quick-grid{grid-template-columns:repeat(2,1fr)}.app-cards{grid-template-columns:repeat(2,1fr)}.ring-row{grid-template-columns:1fr}.dev-grid{grid-template-columns:1fr}.wrap{padding:14px}}
 @media(max-width:560px){
   .grid4{grid-template-columns:1fr}
@@ -213,13 +230,19 @@ tbody tr:hover{background:rgba(255,255,255,.02)}
   <div class="wrap">
     <!-- 仪表盘 -->
     <div id="page-dashboard" class="page">
-      <h1 class="pg">仪表盘</h1>
-      <p class="sub" id="dashSub">加载中… <button class="btn sm ghost" id="btnHealthRun" style="margin-left:10px">立即探测</button><span class="msg" id="healthMsg" style="display:inline-block;margin:0 0 0 8px"></span></p>
+      <div class="pgrow">
+        <div><h1 class="pg">仪表盘</h1><p class="sub" id="dashSub">加载中…</p></div>
+        <div class="pgact"><button class="btn sm ghost" id="btnHealthRun">立即探测</button><span class="msg" id="healthMsg"></span></div>
+      </div>
       <div class="card" style="margin-bottom:14px">
         <h3>快速直达 <span class="hint">点击卡片免登录直达 · 状态点 = 健康探测结果</span></h3>
         <div class="quick-grid" id="quickGrid"></div>
       </div>
-      <div class="card" style="margin-bottom:14px">
+      <div class="card" id="anomalyCard" style="margin-bottom:14px;display:none">
+        <h3>需要关注 <span class="hint" id="anomalyHint">探测为不可达的端口，点击仍可尝试打开</span></h3>
+        <div class="chips" id="anomalyList"></div>
+      </div>
+<div class="card" style="margin-bottom:14px">
         <h3>就绪度 <span class="hint">全绿即全就绪，可直接给家人用</span></h3>
         <div class="ring-row" id="ringRow"></div>
       </div>
@@ -271,7 +294,14 @@ tbody tr:hover{background:rgba(255,255,255,.02)}
     <!-- 同步任务 -->
     <div id="page-sync" class="page hide">
       <h1 class="pg">同步任务</h1>
-      <p class="sub">四态 diff：新增 / 更新 / 过期清理 / 待确认 / 无变化 · 执行按钮只计勾选项 · 支持回滚</p>
+      <p class="sub">这里把「NAS 上跑着的应用」和「Sun-Panel 里的卡片」对一遍，只改你勾选的部分，改完留快照可回滚。</p>
+      <div class="legend">
+        <span class="lg"><i class="dot g"></i><b>新增</b>应用有、面板没卡，将新建</span>
+        <span class="lg"><i class="dot a"></i><b>更新</b>卡在但标题/图标/地址不一致，将改写</span>
+        <span class="lg"><i class="dot r"></i><b>过期</b>卡在但应用已不在，按你选的处理</span>
+        <span class="lg"><i class="dot" style="background:var(--gray)"></i><b>无变化</b>两边一致，不动</span>
+      </div>
+      <p class="readonly">只读预览不会改面板；点「执行同步」才写入，且只写勾选项；每次执行自动留快照，「回滚上次」可退回。</p>
       <div class="toolbar">
         <button class="btn" id="btnPreview">刷新四态预览</button>
         <button class="btn ghost" id="btnOnlyExp">仅选过期</button>
@@ -285,7 +315,9 @@ tbody tr:hover{background:rgba(255,255,255,.02)}
       </div>
       <div class="msg" id="syncSrc"></div>
       <div class="chips" id="chips"></div>
-      <div class="panel" id="syncPanel"><div class="fold">点击「刷新四态预览」加载数据</div></div>
+      <div class="panel" id="syncPanel"><div class="fold" id="syncEmpty">
+        <b>还没加载数据</b><br>点左上「刷新四态预览」：只会读取面板与 NAS 现状并算出差异，不会改动任何卡片。<br>
+        首次使用建议先确认右上「新卡目标分组」，再预览、勾选、执行。</div></div>
       <div class="footerbar" style="border-radius:0 0 var(--radius) var(--radius)">
         <span id="selInfo" style="color:var(--muted);font-size:.88rem">未选择</span>
         <div class="spacer"></div>
@@ -306,7 +338,7 @@ tbody tr:hover{background:rgba(255,255,255,.02)}
         <span class="tag blue" id="bmCount">0 条</span>
         <span class="msg" id="bmMsg"></span>
       </div>
-      <div class="dev-grid" id="bmGrid" style="grid-template-columns:repeat(4,1fr)"></div>
+      <div class="dev-grid bm-grid" id="bmGrid"></div>
     </div>
     <!-- 书签编辑弹窗 -->
     <div id="bmModal" class="modal hide"><div class="card">
@@ -354,9 +386,9 @@ tbody tr:hover{background:rgba(255,255,255,.02)}
         <div class="row"><label>网关开关</label><select id="ssoGate"><option value="on">开启（卡片走网关端口）</option><option value="off">关闭（直连回退，应用原端口）</option></select>
           <span style="color:var(--muted2);font-size:.78rem">关闭后 /open 回原端口，需应用自身登录</span></div>
         <div class="row"><label>Emby 账号</label><input id="ssoEmbyUser" placeholder="Emby 用户名"></div>
-        <div class="row"><label>Emby 密码</label><input id="ssoEmbyPass" type="[secret:UGREEN_NAS_PASS]" placeholder="留空表示不修改"></div>
+        <div class="row"><label>Emby 密码</label><input id="ssoEmbyPass" type="password" autocomplete="new-password" placeholder="留空表示不修改"></div>
         <div class="row"><label>OpenList 账号</label><input id="ssoOlUser" placeholder="OpenList 用户名"></div>
-        <div class="row"><label>OpenList 密码</label><input id="ssoOlPass" type="[secret:UGREEN_NAS_PASS]" placeholder="留空表示不修改"></div>
+        <div class="row"><label>OpenList 密码</label><input id="ssoOlPass" type="password" autocomplete="new-password" placeholder="留空表示不修改"></div>
         <div class="row"><label></label><button class="btn ghost" id="btnSsoSave">保存 SSO 配置</button><span class="msg" id="ssoMsg"></span>
           <span style="color:var(--muted);font-size:.8rem;margin-left:8px">录入后启用代登（点卡片免输应用账号）；不录也能用——门禁过后到应用自身登录页手动登一次。</span></div>
       </div></div>
@@ -417,8 +449,23 @@ $('#gateBtn').onclick=async()=>{
   const r=await api(window._setup?'/api/setup':'/api/login',{method:'POST',body:JSON.stringify(body)});
   if(r.body&&r.body.ok){enter();}else{$('#gateMsg').className='msg err';$('#gateMsg').textContent=(r.body&&r.body.error)||'失败';}
 };
-function enter(){$('#gate').classList.add('hide');$('#shell').classList.remove('hide');loadAll();loadCfgForm();loadDashboard();const h=(location.hash||'').replace('#','');if(h&&document.getElementById('page-'+h))show(h);}
+function enter(){$('#gate').classList.add('hide');$('#shell').classList.remove('hide');loadAll();loadCfgForm();const h=(location.hash||'').replace('#','');show(h&&document.getElementById('page-'+h)?h:'dashboard');}
 $('#logout').onclick=async()=>{await api('/api/logout',{method:'POST'});location.reload();};
+
+
+/* ===== 凭据框显隐开关（默认遮蔽，点眼睛才显示） ===== */
+(function(){
+  const ids=['ugCred','spToken','spAdminCred','ssoEmbyPass','ssoOlPass'];
+  ids.forEach(id=>{
+    const inp=document.getElementById(id); if(!inp) return;
+    inp.type='password'; inp.autocomplete='new-password';
+    if(inp.dataset.pwToggle) return; inp.dataset.pwToggle='1';
+    const btn=document.createElement('button');
+    btn.type='button'; btn.className='pw-eye'; btn.textContent='显示';
+    btn.onclick=()=>{const on=inp.type==='password';inp.type=on?'text':'password';btn.textContent=on?'隐藏':'显示';};
+    inp.insertAdjacentElement('afterend',btn);
+  });
+})();
 
 /* 导航 */
 $$('.nav button').forEach(b=>b.onclick=()=>show(b.dataset.page));
@@ -447,11 +494,16 @@ async function loadDashboard(){
   const _devs=((dv.body&&dv.body.devices)||[]);
   const _cur=_devs.find(x=>x.current)||_devs[0];
   DASH.devName=_cur?_cur.name:'绿联 NAS'; DASH.devBase=_cur?_cur.base:'';
-  // 副标题
+  // 副标题（只写文本节点，别把行内按钮一起覆盖掉；状态按真实不可达数判断）
   const upTotal=hd.configured===false?null:hd.total||0, upN=hd.up||0;
-  $('#dashSub').textContent=(h.body&&h.body.ok?'一切正常 · ':'服务离线 · ')+
-    (upTotal==null?'健康未探测':`${upN}/${upTotal} 应用可达`)+
-    (hd.rows&&hd.rows.length?` · 上次探测 ${fmtTime(Math.max(...hd.rows.map(r=>r.checked_at||0)))}`:'');
+  const downN=(hd.configured===false?0:((hd.rows||[]).filter(r=>r.up===0).length));
+  let subTxt;
+  if(!(h.body&&h.body.ok)) subTxt='服务离线';
+  else if(upTotal==null) subTxt='健康未探测';
+  else if(downN>0) subTxt=`${downN} 个端口不可达 · ${upN}/${upTotal} 可达`;
+  else subTxt=`全部可达 · ${upN}/${upTotal}`;
+  if(hd.rows&&hd.rows.length) subTxt+=` · 上次探测 ${fmtTime(Math.max(...hd.rows.map(r=>r.checked_at||0)))}`;
+  const _ds=$('#dashSub'); if(_ds) _ds.textContent=subTxt;
   // 快速直达：健康 up 的前 8 个端口
   const cardByPort={};cards.forEach(x=>{cardByPort[x.port]=x;});
   const healthByPort={};(hd.rows||[]).forEach(r=>{healthByPort[r.port]=r;});
@@ -460,6 +512,8 @@ async function loadDashboard(){
   if(!quick.length){ // 未探测时用已纳管卡兜底（真实数据）
     quick=cards.slice(0,8).map(x=>({port:x.port,app:x.title||x.only_name,up:null}));
   }
+  // 同一应用多个端口（如 3 个 clash）只保留一个，避免首页霸屏
+  const seenApp=new Set();quick=quick.filter(r=>{const card=cardByPort[r.port]||{};const nm=(card.title||r.app||('p'+r.port)).toLowerCase();if(seenApp.has(nm))return false;seenApp.add(nm);return true;}).slice(0,8);
   $('#quickGrid').innerHTML=quick.map(r=>{
     const card=cardByPort[r.port]||{};
     const name=card.title||r.app||('ugnas-'+r.port);
@@ -515,6 +569,21 @@ async function loadDashboard(){
     <td><span class="tag ${r.fail?'red':'green'}">${r.total||0} / ${r.ok||0} / ${r.fail||0}</span></td>
     <td style="color:var(--muted);font-size:.8rem">${r.snapshot_path?esc(r.snapshot_path.split('/').pop()):'—'}</td></tr>`).join('')
     :'<tr><td colspan="4" style="color:var(--muted)">暂无同步记录，去「同步任务」刷新四态预览</td></tr>';
+  // 需要关注的异常端口（置顶可见，不再混在 40 行长表里）
+  const downRows=(hd.configured===false?[]:(hd.rows||[])).filter(r=>r.up===0);
+  const aCard=$('#anomalyCard'), aList=$('#anomalyList');
+  if(aCard&&aList){
+    if(downRows.length){
+      aList.innerHTML=downRows.map(r=>{const cd=cardByPort[r.port]||{};
+        return `<span class="chip down" data-port="${r.port}" style="cursor:pointer" title="点击仍尝试打开">
+          <b>${esc(cd.title||r.app||('端口 '+r.port))}</b> :${r.port}</span>`;}).join('')
+        +`<span class="chip" style="cursor:pointer" data-gosync="1">去同步页处理 →</span>`;
+      aCard.style.display='';
+      $('#anomalyHint').textContent=`${downRows.length} 个端口不可达 · 点击仍可尝试打开`;
+      aList.querySelectorAll('[data-port]').forEach(el=>el.onclick=()=>window.open('/open/'+el.dataset.port,'_blank'));
+      const gs=aList.querySelector('[data-gosync]'); if(gs) gs.onclick=()=>show('sync');
+    } else { aCard.style.display='none'; }
+  }
   bindDashLinks();
 }
 function bindDashLinks(){
@@ -536,8 +605,8 @@ async function loadHealth(){
 
 /* ===== 应用清单（大卡/表格双视图） ===== */
 let APPVIEW='card',APPCACHE=[],CARDCACHE=[],HEALTHROWS=[];
-const SRC={portMapping:'API',manual:'手动',unknown:'未知','host-container':'host容器','host-process':'宿主进程'};
-function srcLabel(s){return SRC[s]||({ 'container-scan':'容器扫描' }[s]||s||'');}
+const SRC={portMapping:'接口发现',manual:'手动绑定',unknown:'来源未知','host-container':'宿主应用','host-process':'宿主进程'};
+function srcLabel(s){return SRC[s]||({ 'container-scan':'自动扫描' }[s]||s||'');}
 async function loadApps(){
   const [a,c,d]=await Promise.all([api('/api/apps'),api('/api/cards'),api('/api/health/detail')]);
   APPCACHE=(a.body&&a.body.apps)||[];CARDCACHE=(c.body&&c.body.cards)||[];
@@ -573,11 +642,11 @@ function renderApps(){
     const st=healthOf(x.port);
     return `<div class="acard"><div class="top ${gradOf(x.name)}"><span class="st ${st}"></span>
       <div class="icon">${iconCell(x.icon,x.name)}</div></div>
-      <div class="body"><div class="nm">${esc(x.name)} <span style="color:var(--blue);font-family:ui-monospace,monospace;font-size:.8rem;font-weight:400">:${x.port}</span></div>
-      <div class="ds">${srcLabel(x.src)} · ${x.managed?'已纳管托管卡':'未纳管'}</div>
+      <div class="body"><div class="nm"><span class="nm-t">${esc(x.name)}</span><span class="nm-p">:${x.port}</span></div>
+      <div class="ds">${srcLabel(x.src)} · ${x.managed?'已同步面板':'待同步'}</div>
       <div class="meta">${st==='up'?'<span class="tag green">可达</span>':st==='down'?'<span class="tag red">异常</span>':'<span class="tag amber">未探测</span>'}
-      ${x.managed?'<span class="tag blue">托管</span>':'<span class="tag gray">未纳管</span>'}</div>
-      <div class="actions"><div class="go" data-open="${x.port}">直达</div>
+      </div>
+      <div class="actions"><div class="go${st==='down'?' hover':''}" data-open="${x.port}">${st==='down'?'仍尝试打开':'直达'}</div>
       <div class="menu" data-menu="${x.port}" title="复制链接 / 前往同步">···</div></div></div></div>`;}).join('')
     ||'<div style="color:var(--muted);font-size:.85rem">暂无应用，点击「一键发现」</div>';
   $$('#appCards [data-open]').forEach(el=>el.onclick=()=>window.open('/open/'+el.dataset.open,'_blank'));
@@ -599,7 +668,7 @@ function renderApps(){
     const st=healthOf(x.port);
     return `<tr><td><b>${esc(x.name)}</b></td><td><span style="font-family:ui-monospace,monospace;color:var(--blue)">${x.port}</span></td>
     <td>${st==='up'?'<span class="dot g"></span>可达':st==='down'?'<span class="dot r"></span>异常':'<span class="dot off"></span>未探测'}</td>
-    <td>${x.managed?'<span class="tag blue">托管</span>':'<span class="tag gray">未纳管</span>'}</td>
+    <td></td>
     <td style="color:var(--muted);font-size:.8rem">${srcLabel(x.src)}</td>
     <td><button class="btn sm ghost" data-copy="${x.port}">复制链接</button></td></tr>`;}).join('')
     ||'<tr><td colspan="6" style="color:var(--muted)">暂无应用</td></tr>';
@@ -614,8 +683,8 @@ $('#vwCard').onclick=()=>{APPVIEW='card';renderApps();};
 $('#btnDiscover').onclick=async()=>{
   const box=$('#scanBox'),bar=$('#scanBar'),txt=$('#scanText'),pct=$('#scanPct'),btn=$('#btnDiscover');
   box.classList.remove('hide');btn.disabled=true;
-  let sec=0;const steps=[[15,'正在连接绿联（RSA 登录）…'],[40,'ContainerListV2：获取容器…'],[70,'解析 portMapping…'],[90,'env + 监听端口补充归属…']];
-  const timer=setInterval(()=>{sec+=3;txt.textContent=`发现中… ${sec}s（通常 2-3 分钟）`;const st=steps.find(s=>sec>=0&&s[0]<=sec+15);if(st){bar.style.width=st[0]+'%';pct.textContent=st[0]+'%';txt.textContent=st[1];}},3000);
+  let sec=0;const steps=[[15,'正在连接绿联（RSA 登录）…'],[40,'获取容器清单…'],[70,'解析端口映射…'],[90,'环境变量与监听端口补充归属…']];
+  const timer=setInterval(()=>{sec+=3;const idx=Math.min(steps.length-1,Math.floor(sec/20));const st=steps[idx];bar.style.width=st[0]+'%';pct.textContent=st[0]+'%';txt.textContent=`${st[1]}（已 ${sec}s，通常 2-3 分钟）`;},3000);
   try{const r=await api('/api/discover/run',{method:'POST'});const b=r.body||{};
     bar.style.width='100%';pct.textContent='100%';
     $('#appsMsg').className='msg '+(b.success?'ok':'err');$('#appsMsg').textContent=b.success?('完成，共 '+b.count+' 个，来源 '+JSON.stringify(b.sources)):(b.error||'失败');
@@ -709,6 +778,17 @@ $('#btnOnlyExp').onclick=()=>{STATE.rows.filter(r=>r.state==='expired').forEach(
 $('#btnSelectAll').onclick=()=>{const all=STATE.rows.filter(r=>r.state!=='same'&&r.state!=='unknown');const isAll=all.length&&all.every(r=>STATE.sel.has(r.only_name));all.forEach(r=>isAll?STATE.sel.delete(r.only_name):STATE.sel.add(r.only_name));renderSync(countSummary());};
 function countSummary(){const s={new:0,update:0,expired:0,unknown:0,same:0};STATE.rows.forEach(r=>s[r.state]++);return s;}
 $('#btnApply').onclick=async()=>{
+  // 危险动作二次确认：涉及删除 / 移回收站的项，先把影响面列清楚
+  const risky=[...STATE.sel].map(on=>({on,disp:STATE.dispose[on]||'skip'})).filter(x=>x.disp==='delete'||x.disp==='trash');
+  if(risky.length){
+    const del=risky.filter(x=>x.disp==='delete').map(x=>x.on);
+    const trash=risky.filter(x=>x.disp==='trash').map(x=>x.on);
+    let msg='这次执行包含不可逆的卡片变更：\n';
+    if(del.length) msg+=`\n· 永久删除 ${del.length} 张卡：${del.slice(0,5).join('，')}${del.length>5?' 等':''}\n  （面板里彻底移除，无法用「回滚上次」恢复卡片本身）`;
+    if(trash.length) msg+=`\n· 移入回收站 ${trash.length} 张：${trash.slice(0,5).join('，')}${trash.length>5?' 等':''}`;
+    msg+='\n\n确认继续？';
+    if(!confirm(msg)) return;
+  }
   $('#syncMsg').className='msg';$('#syncMsg').textContent='执行中…';
   const r=await api('/api/sync/apply',{method:'POST',body:JSON.stringify({selected:[...STATE.sel],dispose:STATE.dispose})});
   const b=r.body||{};
@@ -727,6 +807,7 @@ $('#btnApply').onclick=async()=>{
 };
 $('#btnRollback').onclick=async()=>{
   if(!STATE.lastSnap){$('#syncMsg').className='msg err';$('#syncMsg').textContent='本会话没有快照';return;}
+  if(!confirm('回滚会用快照把上一次同步改过的卡片还原（标题/图标/地址/分组）。\n回滚本身也会再留一次快照。确认回滚？'))return;
   const r=await api('/api/sync/rollback',{method:'POST',body:JSON.stringify({snapshot:STATE.lastSnap})});const b=r.body||{};
   $('#syncMsg').className='msg '+(b.success?'ok':'err');$('#syncMsg').textContent=b.success?`回滚成功 ${b.ok} 项${b.fail?('，失败 '+b.fail):''}`:(b.error||'回滚失败');
 };
@@ -773,7 +854,11 @@ async function loadTargetGroup2(){
   sel.innerHTML='<option value="">缺省（diff 内定分组）</option>'+
     groups.map(x=>`<option value="${x.id}" ${cur.group_id===x.id?'selected':''}>${esc(x.title)}</option>`).join('');
   sel.onchange=async()=>{
-    const v=sel.value; if(!v){toast('已恢复缺省分组行为');return;}
+    const v=sel.value;
+    if(!v){
+      const rc=await api('/api/config/sync_target',{method:'PUT',body:JSON.stringify({group_id:0})});
+      toast((rc.body&&rc.body.success)?'已恢复缺省分组行为':'清空失败');return;
+    }
     const r=await api('/api/config/sync_target',{method:'PUT',body:JSON.stringify({group_id:int_(v)})});
     if(r.body&&r.body.success)toast('新卡目标分组：'+(r.body.sync_target.group_name||v));
     else toast((r.body&&r.body.error)||'保存失败');
@@ -890,9 +975,13 @@ $('#btnSaveCfg').onclick=async()=>{
   const r1=await api('/api/config/ugreen',{method:'POST',body:JSON.stringify(ug)});
   const r2=await api('/api/config/sunpanel',{method:'POST',body:JSON.stringify(sp)});
   const r3=await api('/api/config/health',{method:'POST',body:JSON.stringify(health)});
-  if($('#spAdminUser').value.trim()){await api('/api/config/sunpanel_admin',{method:'POST',body:JSON.stringify({user:$('#spAdminUser').value.trim(),cred:$('#spAdminCred').value.trim()})});}
-  const ok=(r1.body&&r1.body.success)&&(r2.body&&r2.body.success)&&(r3.body&&r3.body.success);
-  $('#cfgMsg').className='msg '+(ok?'ok':'err');$('#cfgMsg').textContent=ok?'已保存（加密落盘）':'保存失败';
+  let adminOk=true, adminErr='';
+  if($('#spAdminUser').value.trim()){
+    const ra=await api('/api/config/sunpanel_admin',{method:'POST',body:JSON.stringify({user:$('#spAdminUser').value.trim(),cred:$('#spAdminCred').value.trim()})});
+    adminOk=!!(ra.body&&ra.body.success); adminErr=adminOk?'':((ra.body&&ra.body.error)||('HTTP '+ra.status));
+  }
+  const ok=(r1.body&&r1.body.success)&&(r2.body&&r2.body.success)&&(r3.body&&r3.body.success)&&adminOk;
+  $('#cfgMsg').className='msg '+(ok?'ok':'err');$('#cfgMsg').textContent=ok?'已保存（加密落盘）':('保存失败'+(adminErr?'（管理员账号：'+adminErr+'）':''));
   if(ok)renderDevList();
 };
 $('#btnRemoveAdmin').onclick=async()=>{
