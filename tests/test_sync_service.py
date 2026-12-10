@@ -70,6 +70,7 @@ def test_plan_and_apply_v1_snapshot():
     rec = snap["changed"]["ugnas-7050"]
     assert rec["new_url"] == "http://1.94.204.44:8770/open/7050?k=K", rec
     assert rec["old_url"] == "https://old/7050" and rec["old_title"] == "旧标题", rec
+    # 回滚用 old_url + 标题/分组
     rb = svc.rollback(res["snapshot"])
     assert rb["ok"] == 4, rb
     assert ("update", "ugnas-7050", {"url": "https://old/7050", "title": "旧标题", "itemGroupID": 3}) in cli.calls, cli.calls
@@ -105,6 +106,16 @@ def test_delete_without_admin_fails_clearly():
     print("test_delete_without_admin_fails_clearly PASS")
 
 
+def test_unknown_state_never_executes():
+    """归属重构回归：unknown（证据不足）即使被勾选也不产生任何操作，绝不判死执行。"""
+    svc = SyncService(FakeClient(), panel=FakePanel({"ugnas-9820": 42}))
+    plan = svc.plan([{"state": "unknown", "only_name": "ugnas-9820", "port": 9820}],
+                    selected={"ugnas-9820"}, dispose={"ugnas-9820": "delete"})
+    assert plan.total_selected() == 0, plan.ops
+    assert plan.executable() == []
+    print("test_unknown_state_never_executes PASS")
+
+
 def test_rollback_delete_recreates_card():
     panel = FakePanel({"ugnas-9820": 42})
     cli = FakeClient()
@@ -123,4 +134,47 @@ if __name__ == "__main__":
     test_default_skip()
     test_delete_via_panel()
     test_delete_without_admin_fails_clearly()
+    test_unknown_state_never_executes()
     test_rollback_delete_recreates_card()
+
+
+def test_rollback_create_deletes_card():
+    """QA37 P2-2：create 类回滚走 PanelInternal.delete_items_by_names，无孤儿卡。"""
+    rows = [{"state": "new", "only_name": "ugnas-7777", "port": 7777, "new": {"title": "qa-app"}}]
+    cli = FakeClient()
+    panel = FakePanel(ids={"ugnas-7777": 77})
+    svc = SyncService(cli, bridge_base="http://1.94.204.44:8770", key="K", panel=panel)
+    plan = svc.plan(rows, selected=["ugnas-7777"])
+    res = svc.apply(plan, cards={})
+    assert res["ok"] == 1, res
+    rb = svc.rollback(res["snapshot"])
+    assert rb["ok"] == 1 and rb["fail"] == 0, rb
+    assert 77 in panel.deleted, panel.deleted   # 已按 id 从面板删除（name→id→delete 链路）
+    # 回归 P2-2 根因：不得再对 create 卡执行 update_item（空 URL 孤儿卡来源）
+    assert not [c for c in cli.calls if c[0] == "update" and c[1] == "ugnas-7777"], cli.calls
+    print("test_rollback_create_deletes_card PASS")
+
+
+def test_rollback_create_missing_card_counts_ok():
+    """create 回滚时卡已不存在（missing）→ 视为回滚完成，不报错。"""
+    rows = [{"state": "new", "only_name": "ugnas-8888", "port": 8888, "new": {"title": "x"}}]
+    cli = FakeClient()
+    panel = FakePanel(ids={})   # find_item_ids 恒空 → missing
+    svc = SyncService(cli, bridge_base="http://b", key="K", panel=panel)
+    plan = svc.plan(rows, selected=["ugnas-8888"])
+    res = svc.apply(plan, cards={})
+    rb = svc.rollback(res["snapshot"])
+    assert rb["ok"] == 1 and rb["fail"] == 0, rb
+    print("test_rollback_create_missing_card_counts_ok PASS")
+
+
+def test_rollback_create_without_panel_fails():
+    """create 回滚但未配管理员账号 → 明确报错（不静默残留）。"""
+    rows = [{"state": "new", "only_name": "ugnas-9991", "port": 9991, "new": {"title": "x"}}]
+    cli = FakeClient()
+    svc = SyncService(cli, bridge_base="http://b", key="K", panel=None)
+    plan = svc.plan(rows, selected=["ugnas-9991"])
+    res = svc.apply(plan, cards={})
+    rb = svc.rollback(res["snapshot"])
+    assert rb["fail"] == 1 and "管理员" in rb["errors"][0]["error"], rb
+    print("test_rollback_create_without_panel_fails PASS")

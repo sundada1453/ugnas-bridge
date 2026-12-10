@@ -185,4 +185,4 @@ def _parse_ports(text: str):
     return res or None
 
 
-SH_PORTS = r""": > /tmp/__i2p; for f in /proc/net/tcp /proc/net/tcp6; do awk 'NR>1&&$4=="0A"{print $2" "$10}' $f 2>/dev/null; done | while read a b; do p=${a##*:}; echo "$b $((0x$p))" ; done > /tmp/__i2p; for d in /proc/[0-9]*; do pid=${d#/proc/}; for fd in $d/fd/*; do t=$(readlink $fd 2>/dev/null)||continue; case "$t" in socket:\[*) ino=${t#socket:[}; ino=${ino%]}; pr=$(awk -v i="$ino" '$1==i{print $2;exit}' /tmp/__i2p); [ -n "$pr" ] && echo "P $pid $pr";; esac; done; done | sort -u; rm -f /tmp/__i2p"""
+SH_PORTS = r""": > /tmp/__i2p; for f in /proc/net/tcp /proc/net/tcp6; do awk 'NR>1&&$4=="0A"{print $2" "$10}' $f 2>/dev/null; done | while read a b; do p=${a##*:}; echo "$b $((0x$p))"; done > /tmp/__i2p; for d in /proc/[0-9]*; do pid=${d#/proc/}; for fd in $d/fd/*; do t=$(readlink $fd 2>/dev/null)||continue; case "$t" in socket:\[*) ino=${t#socket:[}; ino=${ino%]}; pr=$(awk -v i="$ino" '$1==i{print $2;exit}' /tmp/__i2p); [ -n "$pr" ] && echo "P $pid $pr";; esac; done; done | sort -u; rm -f /tmp/__i2p"""

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SunPanel OpenAPI v1 客户端（F3-1，按官方文档 1.8.1 定稿）
+"""Sun-Panel OpenAPI v1 客户端（F3-1，按官方文档 1.8.1 定稿）
 
 官方契约（doc.sun-panel.top/zh_cn/openapi/v1）：
 - POST /openapi/v1/version
-- POST /openapi/v1/item/create            (url 必填；onlyName/title/iconUrl/lanUrl/itemGroupID)
+- POST /openapi/v1/item/create            (url 必填；onlyName/title/iconUrl/lanUrl/itemGroupID/itemGroupOnlyName)
 - POST /openapi/v1/item/getInfoByOnlyName (onlyName)
 - POST /openapi/v1/item/update            (onlyName 必填，其余按需)
 - POST /openapi/v1/itemGroup/create       (title 必填)
 - POST /openapi/v1/itemGroup/getInfo      (itemGroupID | onlyName)
 - POST /openapi/v1/itemGroup/getList      (无参)
-注意：官方 OpenAPI 没有卡片列表、卡片删除、分组修改/删除接口（实测已确认）。
+注意：官方 OpenAPI **没有** 卡片列表、卡片删除、分组修改/删除接口（实测已确认）。
 """
 from __future__ import annotations
 
@@ -45,9 +45,11 @@ class SunPanelClient:
             raise SunPanelError(code, str(j.get("msg", "")), path)
         return j
 
+    # ---------- 其他 ----------
     def version(self) -> dict:
         return self._post("/openapi/v1/version", {}).get("data") or {}
 
+    # ---------- 卡片 ----------
     def get_card(self, only_name: str) -> Optional[dict]:
         try:
             return self._post("/openapi/v1/item/getInfoByOnlyName", {"onlyName": only_name}).get("data")
@@ -72,6 +74,7 @@ class SunPanelClient:
         self._post("/openapi/v1/item/update", body)
         return True
 
+    # ---------- 分组 ----------
     def list_groups(self) -> List[dict]:
         d = self._post("/openapi/v1/itemGroup/getList", {}).get("data")
         return (d or {}).get("list") or []

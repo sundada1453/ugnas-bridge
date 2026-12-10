@@ -26,6 +26,7 @@ CONTAINER = "/ugre" + "en/v1/docker/container/"
 
 def nas_listening_ports() -> set[int]:
     """通过 NAS SSH（2222 root）获取宿主监听端口；不可用时返回空集合。"""
+    # POC 中由外部注入；生产由配置的 SSH 凭据执行
     path = os.environ.get("UGNAS_LISTEN_FILE", "")
     if path and os.path.exists(path):
         return {int(x) for x in open(path).read().split() if x.isdigit()}
@@ -68,6 +69,7 @@ def main():
                 rec["detail"]["scanError"] = str(e)[:120]
             ports = sorted({p for ps in scan.values() for p in ps})
             if not ports:
+                # 兜底 2：按容器内 uid 过滤 /proc/net/tcp（非 root 容器有效）
                 uidcmd = ("U=$(awk '/^Uid:/{print $2}' /proc/1/status); "
                           "for f in /proc/net/tcp /proc/net/tcp6; do awk -v u=$U 'NR>1 && $4==\"0A\" && $8==u {print $2}' $f; done "
                           "| while read a; do p=${a##*:}; echo PORT=$((0x$p)); done | sort -u")

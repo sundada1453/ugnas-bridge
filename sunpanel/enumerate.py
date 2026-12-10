@@ -1,29 +1,30 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""卡片枚举（v2.0.2 适配）：用官方 OpenAPI 按 onlyName 精确取，不碰内部接口。
+"""卡片枚举（Sun-Panel 2.0.2 适配）：官方 OpenAPI 按 onlyName 精确取，不碰内部接口。
 
 背景
 ----
-v2.0.1 的卡片枚举走 Sun-Panel 非官方内部接口
+v2.0.x 的卡片枚举走 Sun-Panel 非官方内部接口
 `POST /api/panel/itemIconGroup/getList` + `/api/panel/itemIcon/getListByGroupId`。
-Sun-Panel 2.0.2 起这两条路在实测实例上不可用（返回 404 / 非 JSON），
-四态同步直接瘫痪：`面板卡片枚举失败: list_groups: Expecting value: ...`。
+Sun-Panel 2.0.2 起实测这两条路返回 404「Not Found」，四态同步直接瘫痪：
+`面板卡片枚举失败: list_groups: Expecting value: line 1 column 1 (char 0)`。
 
 改法
 ----
-面板没有「列出全部卡片」的官方接口，但桥本来就只管理自己建的 `ugnas-<port>` 卡，
-所以候选集可以自己算出来：
-    候选 = 发现到的应用端口 ∪ 本地 cards 表里的端口 ∪ v1 遗产端口
-逐个 `POST /openapi/v1/item/getInfoByOnlyName` 校验存在性。
-好处：只用官方契约，面板再升级也不受影响；代价：看不到「不在候选集里」的外来卡，
-这些卡反正也不归桥管（v2.0.1 的 onlyName 白名单同样跳过它们）。
+面板没有「列出全部卡片」的官方接口，但桥只管理自己建的 `ugnas-<port>` 卡，
+候选集可以自己算：
+    候选 = 发现到的应用端口 ∪ 手动绑定端口 ∪ 本地 cards 表端口
+逐个 `POST /openapi/v1/item/getInfoByOnlyName` 校验存在性，命中即转成
+面板条目形状（onlyName/title/iconUrl/itemGroupID/url/lanUrl），交给既有
+`sunpanel/ownership.classify_items()` 继续做归属分类。
+
+好处：只用官方契约，面板再升级也不受影响；本地 cards 表参与候选，等于自愈。
+代价：看不到「不在候选集里」的外来卡 —— 这些本就不归桥管。
 """
 from __future__ import annotations
 
 import re
 from typing import Dict, Iterable, List, Optional, Tuple
-
-from sunpanel.diff import Card
 
 ONLY_NAME_RE = re.compile(r"^ugnas-(\d+)$")
 
@@ -41,8 +42,8 @@ def candidate_names(ports: Iterable[int]) -> List[str]:
     return sorted(out)
 
 
-def card_from_payload(only_name: str, payload: Dict) -> Optional[Card]:
-    """OpenAPI 的 item/getInfoByOnlyName.data → Card；端口从 onlyName 取，取不到再从 url 猜。"""
+def item_from_payload(only_name: str, payload: Dict) -> Optional[Dict]:
+    """`item/getInfoByOnlyName` 的 data → 面板条目形状；端口取不到则视为无效。"""
     if not payload:
         return None
     port = 0
@@ -56,25 +57,27 @@ def card_from_payload(only_name: str, payload: Dict) -> Optional[Card]:
             port = 0
     if not port:
         return None
-    return Card(
-        only_name=only_name,
-        port=port,
-        title=payload.get("title") or "",
-        icon=payload.get("iconUrl") or "",
-        group_id=str(payload.get("itemGroupID") or ""),
-        url=payload.get("url") or "",
-        lan_url=payload.get("lanUrl") or "",
-    )
+    item = {
+        "onlyName": only_name,
+        "title": payload.get("title") or "",
+        "iconUrl": payload.get("iconUrl") or "",
+        "itemGroupID": payload.get("itemGroupID") or 0,
+        "url": payload.get("url") or "",
+        "lanUrl": payload.get("lanUrl") or "",
+        "_port": port,
+    }
+    if payload.get("id"):
+        item["id"] = payload.get("id")
+    return item
 
 
-def enumerate_cards(client, names: Iterable[str]) -> Tuple[List[Card], Dict]:
-    """逐个 onlyName 调官方 OpenAPI 查询。
+def enumerate_items(client, names: Iterable[str]) -> Tuple[List[Dict], Dict]:
+    """逐个 onlyName 调官方 OpenAPI；返回 (items, meta)。
 
-    返回 (cards, meta)；meta 里记录检查数、命中数、缺失名单、错误，
-    供前端展示「数据源：面板（官方接口）」和排障。
     client 只需实现 get_card(only_name) -> dict | None。
+    任何一次查询报错即 meta.healthy=False，上层回退本地快照，避免拿残缺数据做写入判定。
     """
-    cards: List[Card] = []
+    items: List[Dict] = []
     missing: List[str] = []
     errors: List[str] = []
     names = list(names)
@@ -87,19 +90,19 @@ def enumerate_cards(client, names: Iterable[str]) -> Tuple[List[Card], Dict]:
         if not payload:
             missing.append(on)
             continue
-        c = card_from_payload(on, payload)
-        if c is None:
+        it = item_from_payload(on, payload)
+        if it is None:
             errors.append(f"{on}: 无法确定端口")
             continue
-        cards.append(c)
+        items.append(it)
 
-    # 有任何查询报错即视为不健康，交给上层回退本地快照；候选集为空是正常态（还没有发现结果）
     meta = {
         "enumerator": "openapi",
         "checked": len(names),
-        "found": len(cards),
+        "found": len(items),
         "missing": missing,
         "errors": errors,
+        # 候选集为空（还没跑发现）是正常态，不算失败
         "healthy": not errors,
     }
-    return cards, meta
+    return items, meta

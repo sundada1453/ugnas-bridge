@@ -24,8 +24,13 @@ def kebab(name: str) -> str:
 def resolve(name: str, port: int,
             cdn_exists: Optional[Callable[[str], bool]] = None,
             favicon_fetch: Optional[Callable[[int], Optional[bytes]]] = None,
-            cache_dir: str = "") -> Tuple[str, str]:
-    """返回 (icon_url, source)。source in dashboard|favicon|manual。"""
+            cache_dir: str = "",
+            public_base: str = "") -> Tuple[str, str]:
+    """返回 (icon_url, source)。source ∈ dashboard|favicon|manual。
+
+    public_base 非空时 favicon 缓存对外用 `{public_base}/icons/app-<port>.png`
+    （浏览器可达）；否则保持 file:// 本地路径。
+    """
     slug = kebab(name)
     if slug and cdn_exists and cdn_exists(slug):
         return CDN.format(slug=slug), "dashboard"
@@ -37,5 +42,7 @@ def resolve(name: str, port: int,
             p = os.path.join(d, f"app-{port}.png")
             with open(p, "wb") as f:
                 f.write(data)
+            if public_base:
+                return f"{public_base.rstrip('/')}/icons/app-{port}.png", "favicon"
             return f"file://{p}", "favicon"
     return "", "manual"

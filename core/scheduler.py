@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """极简后台调度：周期性执行健康探测（守护线程）。"""
 from __future__ import annotations
-import threading
+import os, threading, time
 
 
 class PeriodicRunner:
@@ -18,6 +18,7 @@ class PeriodicRunner:
             return
 
         def loop():
+            # 启动后先跑一次，再按间隔
             while not self._stop.is_set():
                 try:
                     self.fn()

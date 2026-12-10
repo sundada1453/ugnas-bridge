@@ -7,7 +7,6 @@
 - 未配置探测地址时明确返回「未探测」，不再伪造全绿；
 - 改用 TCP connect 判断端口可达（应用清单是按端口管理的，HTTP GET 对 SSH/VNC 类端口不适用）；
 - health 表主键改为 (app, port)，修复「run 37 项、detail 27 项」的口径不一致。
-2026-10-31 QA 复测（P2-7）：公开 probe_host()，供 /api/health 计算 configured.health。
 """
 from __future__ import annotations
 
@@ -71,15 +70,20 @@ class HealthService:
                     "total": 0, "up": 0, "down": 0, "rows": [],
                     "error": "未配置健康探测地址：请到设置页填写 NAS 内网地址（健康探测用）"}
         now = int(time.time())
+        try:
+            from web.api.config import current_device_id
+            device = current_device_id()
+        except Exception:  # noqa: BLE001
+            device = "default"
         rows = []
         c = connect()
         try:
             with c:
-                c.execute("DELETE FROM health")
+                c.execute("DELETE FROM health WHERE device=?", (device,))
                 for a in self._apps():
                     pr = self._probe(host, a["port"])
-                    c.execute("INSERT INTO health(app,port,up,latency_ms,checked_at) VALUES(?,?,?,?,?)",
-                              (a["app"], a["port"], pr["up"], pr["latency_ms"], now))
+                    c.execute("INSERT INTO health(device,app,port,up,latency_ms,checked_at) VALUES(?,?,?,?,?,?)",
+                              (device, a["app"], a["port"], pr["up"], pr["latency_ms"], now))
                     rows.append({"app": a["app"], "port": a["port"], **pr})
         finally:
             c.close()
@@ -89,10 +93,16 @@ class HealthService:
 
     def summary(self) -> Dict:
         host = self._probe_host()
+        try:
+            from web.api.config import current_device_id
+            device = current_device_id()
+        except Exception:  # noqa: BLE001
+            device = "default"
         c = connect()
         try:
             rows = [dict(r) for r in c.execute(
-                "SELECT app,port,up,latency_ms,checked_at FROM health ORDER BY app,port").fetchall()]
+                "SELECT app,port,up,latency_ms,checked_at FROM health WHERE device=? ORDER BY app,port",
+                (device,)).fetchall()]
         finally:
             c.close()
         up = sum(1 for r in rows if r["up"])

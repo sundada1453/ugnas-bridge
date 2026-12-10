@@ -21,6 +21,7 @@ class UgosDocker:
     def __init__(self, client: UgosClient):
         self.c = client
 
+    # ---------- 列表 ----------
     def list_containers(self, page_size: int = 100, max_pages: int = 20) -> List[dict]:
         out: List[dict] = []
         page = 1
@@ -36,6 +37,7 @@ class UgosDocker:
             page += 1
         return out
 
+    # ---------- 详情 ----------
     def container_detail(self, container_id: str) -> dict:
         j = self.c.request(CONTAINER + "GetContainerById", method="GET",
                            params={"containerId": container_id})
@@ -44,6 +46,7 @@ class UgosDocker:
             return d["result"]
         return d if isinstance(d, dict) else {}
 
+    # ---------- 汇总 ----------
     def discover(self, with_detail: bool = True) -> List[dict]:
         items = self.list_containers()
         out = []

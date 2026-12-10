@@ -18,12 +18,9 @@ def setup_status():
     return {"needs_setup": not security.admin_exists()}
 
 
-@router.post("/setup")
-async def setup(request: Request):
+def _do_setup(pw: str):
     if security.admin_exists():
         return JSONResponse({"ok": False, "error": "管理口令已初始化，请直接登录"}, status_code=409)
-    body = await request.json()
-    pw = (body or {}).get(PW, "")
     if len(pw) < 8:
         return JSONResponse({"ok": False, "error": "口令至少 8 位"}, status_code=400)
     security.set_admin(pw)
@@ -33,16 +30,30 @@ async def setup(request: Request):
     return resp
 
 
-@router.post("/login")
-async def login(request: Request):
+@router.post("/setup")
+async def setup(request: Request):
+    # P1 修复（2026-10-31）：PBKDF2 20 万次迭代是百毫秒级 CPU 活，下放线程池，不占事件循环
+    import anyio.to_thread
     body = await request.json()
     pw = (body or {}).get(PW, "")
+    return await anyio.to_thread.run_sync(lambda: _do_setup(pw))
+
+
+def _do_login(pw: str):
     if not security.verify_admin(pw):
         return JSONResponse({"ok": False, "error": "口令错误"}, status_code=401)
     tok = security.create_session()
     resp = JSONResponse({"ok": True})
     resp.set_cookie(security.COOKIE, tok, httponly=True, samesite="lax", max_age=security.SESSION_TTL)
     return resp
+
+
+@router.post("/login")
+async def login(request: Request):
+    import anyio.to_thread
+    body = await request.json()
+    pw = (body or {}).get(PW, "")
+    return await anyio.to_thread.run_sync(lambda: _do_login(pw))
 
 
 @router.post("/logout")

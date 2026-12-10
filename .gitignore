@@ -9,4 +9,5 @@ state/*.db-journal
 logs/
 prototype/
 .DS_Store
-seed
+state/snapshots/
+state/icons/

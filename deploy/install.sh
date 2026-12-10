@@ -12,13 +12,14 @@ python3 -c 'import venv' 2>/dev/null || { echo "需要 python3-venv"; exit 1; }
 
 id -u ugnas >/dev/null 2>&1 || useradd -r -s /usr/sbin/nologin ugnas
 mkdir -p "$PREFIX" /etc/ugnas-bridge
-cp -r "$SRC"/. "$PREFIX"/
-mkdir -p "$PREFIX/state" "$PREFIX/logs"
+cp -r "$SRC"/{app.py,web,core,discover,sunpanel,service,store,requirements.txt} "$PREFIX"/ 2>/dev/null || cp -r "$SRC"/. "$PREFIX"/
+mkdir -p "$PREFIX/state"
 python3 -m venv "$PREFIX/.venv"
 "$PREFIX/.venv/bin/pip" install -q --upgrade pip
 "$PREFIX/.venv/bin/pip" install -q -r "$PREFIX/requirements.txt"
 chown -R ugnas:ugnas "$PREFIX"
 
+# 口令（仅首次生成）
 if [ ! -f /etc/ugnas-bridge.env ]; then
   KEY=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32)
   umask 077

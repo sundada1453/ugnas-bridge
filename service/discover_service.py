@@ -5,13 +5,14 @@ from __future__ import annotations
 
 import json
 import time
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from store.db import connect
 
 
 class DiscoverService:
     def __init__(self, docker, execu=None, listen_ports: Optional[set] = None):
+        """docker: UgosDocker 实例；execu: ContainerExec 实例（可为 None，退化为仅 portMapping）。"""
         self.docker = docker
         self.execu = execu
         self.listen = set(listen_ports or [])

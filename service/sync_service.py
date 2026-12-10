@@ -24,7 +24,13 @@ from store.db import connect
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SNAP_DIR = os.path.join(ROOT, "state", "snapshots")
 
-ACTION_BY_STATE = {"new": "create", "update": "update", "same": "skip", "expired": "expired"}
+ACTION_BY_STATE = {"new": "create", "update": "update", "same": "skip",
+                   "unknown": "skip", "expired": "expired"}
+# unknown = 证据不足，默认跳过，绝不参与执行（归属重构：不许静默判死）
+
+
+def _state(r) -> str:
+    return r["state"] if isinstance(r, dict) else r.state
 
 
 @dataclass
@@ -93,11 +99,11 @@ class SyncService:
         sel = set(selected)
         ops: List[Op] = []
         for r in diff_rows:
-            st = r["state"] if isinstance(r, dict) else r.state
+            st = _state(r)
             on = r["only_name"] if isinstance(r, dict) else r.only_name
             port = r["port"] if isinstance(r, dict) else r.port
             newp = (r.get("new") if isinstance(r, dict) else r.new) or {}
-            if on not in sel or st == "same":
+            if on not in sel or st in ("same", "unknown"):
                 continue
             act = ACTION_BY_STATE.get(st, "skip")
             if st == "expired":
@@ -199,13 +205,37 @@ class SyncService:
         data = json.load(open(snapshot_path, encoding="utf-8"))
         ok = fail = 0
         errors = []
+        # P2-2：create 类回滚 = 删除该卡（此前不存在），与删除链路同实现（PanelInternal）
+        create_names = [on for on, rec in (data.get("changed") or {}).items()
+                        if (rec.get("action") or "update") == "create"]
+        create_result: Dict[str, str] = {}   # only_name -> ""(成功) 或错误信息
+        if create_names:
+            try:
+                if not self.panel:
+                    raise RuntimeError("create 回滚需 Sun-Panel 管理员账号（PanelInternal 未配置）")
+                resp = self.panel.delete_items_by_names(create_names)
+                deleted = set(resp.get("deleted") or [])
+                missing = set(resp.get("missing") or [])
+                for on in create_names:
+                    if on in deleted or on in missing:
+                        create_result[on] = ""   # missing=已被删，回滚视为完成
+                    else:
+                        create_result[on] = "面板未返回删除结果"
+            except Exception as e:  # noqa: BLE001
+                msg = str(e)[:160]
+                for on in create_names:
+                    create_result[on] = msg
         for on, rec in (data.get("changed") or {}).items():
             try:
                 action = rec.get("action") or "update"
                 old_title = rec.get("old_title") or ""
                 old_url = rec.get("old_url") or ""
                 old_group = _as_int(rec.get("old_group_id"))
-                if action == "delete":
+                if action == "create":
+                    err = create_result.get(on, "")
+                    if err:
+                        raise RuntimeError(err)
+                elif action == "delete":
                     # 删除操作不可逆，用快照重建卡片
                     self.client.create_item(on, old_title or on, old_url,
                                             icon_url=rec.get("old_icon") or "",

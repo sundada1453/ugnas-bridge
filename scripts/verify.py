@@ -1,6 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v2 验收一键自检（规格书 §6），判定与真实状态机一致，且不跟随重定向。"""
+"""v2 验收一键自检（规格书 §6），判定与真实状态机一致。
+
+用法：python3 scripts/verify.py --base http://127.0.0.1:8770 [--key KEY]
+
+状态机：
+1) /api/setup/status.needs_setup == true  -> 未初始化：open 检查 SKIP
+2) 已初始化但 /api/health.configured.ugreen == false -> open 期望 400（未配置）
+3) 已初始化且绿联已配置：
+   - 带 --key：无 ?k= 期望 401；带 ?k= 期望 302
+   - 不带 --key：接受 401/302/502（服务端是否设口令未知）
+"""
 import argparse
 import json
 import sys
@@ -41,11 +51,14 @@ def main():
     a = ap.parse_args()
     base = a.base.rstrip("/")
     checks = []
+
     st, body = req(base + "/api/health")
     checks.append(("health 200", st == 200))
     health = jget(body)
+
     st2, body2 = req(base + "/api/setup/status")
     needs_setup = bool(jget(body2).get("needs_setup", True))
+
     if needs_setup:
         print("SKIP open 检查：实例未初始化（needs_setup=true）")
     elif not health.get("configured", {}).get("ugreen"):
@@ -60,6 +73,7 @@ def main():
         else:
             s, _ = req(base + "/open/8080")
             checks.append(("open 可达(401/302/502)", s in (401, 302, 502)))
+
     ok = all(c[1] for c in checks)
     for name, passed in checks:
         print("PASS" if passed else "FAIL", name)

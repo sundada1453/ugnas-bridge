@@ -33,13 +33,29 @@ MIGRATIONS = {
         "CREATE TABLE IF NOT EXISTS apps(id INTEGER PRIMARY KEY AUTOINCREMENT, container_id TEXT, name TEXT, net TEXT, ports TEXT, source TEXT, state TEXT, discovered_at INTEGER, UNIQUE(container_id,name))",
         "CREATE TABLE IF NOT EXISTS cards(only_name TEXT PRIMARY KEY, item_id TEXT, title TEXT, port INTEGER, url TEXT, lan_url TEXT, icon TEXT, group_id TEXT, synced_at INTEGER)",
         "CREATE TABLE IF NOT EXISTS sync_runs(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, mode TEXT, total INTEGER, ok INTEGER, fail INTEGER, snapshot_path TEXT, detail TEXT)",
-        "CREATE TABLE IF NOT EXISTS health(app TEXT PRIMARY KEY, port INTEGER, up INTEGER, latency_ms INTEGER, checked_at INTEGER)",
+        "CREATE TABLE IF NOT EXISTS health(app TEXT NOT NULL, port INTEGER NOT NULL, device TEXT NOT NULL DEFAULT 'default', up INTEGER, latency_ms INTEGER, checked_at INTEGER, PRIMARY KEY(device,app,port))",
         "CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, actor TEXT, action TEXT, target TEXT, result TEXT)",
     ],
     # v2：health 以 (app,port) 为键；旧表按 app 去重会导致多端口应用统计口径不一致（QA P1-4）
     2: [
         "DROP TABLE IF EXISTS health",
         "CREATE TABLE IF NOT EXISTS health(app TEXT NOT NULL, port INTEGER NOT NULL, up INTEGER, latency_ms INTEGER, checked_at INTEGER, PRIMARY KEY(app,port))",
+    ],
+    # v2.1a：health 按绿联设备隔离（device 列，主键 (device,app,port)）；存量数据归入 'default' 设备
+    3: [
+        "CREATE TABLE IF NOT EXISTS health_v3(app TEXT NOT NULL, port INTEGER NOT NULL, device TEXT NOT NULL DEFAULT 'default', up INTEGER, latency_ms INTEGER, checked_at INTEGER, PRIMARY KEY(device,app,port))",
+        "INSERT OR REPLACE INTO health_v3(app,port,device,up,latency_ms,checked_at) SELECT app,port,'default',up,latency_ms,checked_at FROM health",
+        "DROP TABLE health",
+        "ALTER TABLE health_v3 RENAME TO health",
+    ],
+    # 发现层补全：用户明确忽略的未纳管候选（永久隐藏）
+    4: [
+        "CREATE TABLE IF NOT EXISTS ignored_candidates(port INTEGER PRIMARY KEY, reason TEXT NOT NULL DEFAULT 'user', ts INTEGER NOT NULL)",
+    ],
+    # v2.1c 书签同步：任意网页收藏（原始 URL，不经 /open 桥接，不参与应用四态）
+    5: [
+        "CREATE TABLE IF NOT EXISTS bookmarks(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, url TEXT NOT NULL, group_name TEXT NOT NULL DEFAULT '', icon TEXT NOT NULL DEFAULT '', only_name TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)",
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_bookmarks_url ON bookmarks(url)",
     ],
 }
 

@@ -23,9 +23,9 @@ from core.logging import setup_logging            # noqa: E402
 from core.scheduler import PeriodicRunner         # noqa: E402
 from service.health_service import HealthService  # noqa: E402
 from web import security                          # noqa: E402
-from web.api import auth, config, discover, open as openapi, sync, system  # noqa: E402
+from web.api import auth, bookmarks, config, discover, open as openapi, sso, sync, system  # noqa: E402
 
-app = FastAPI(title="ugnas-bridge", version="2.0.2")
+app = FastAPI(title="ugnas-bridge", version="2.1.0")
 init_db()
 LOG = setup_logging()
 _health = HealthService()
@@ -41,7 +41,6 @@ def _startup():
 @app.on_event("shutdown")
 def _shutdown():
     _sched.stop()
-
 
 PUBLIC_API = {
     "/api/health",
@@ -73,6 +72,8 @@ app.include_router(system.router)
 app.include_router(config.router)
 app.include_router(discover.router)
 app.include_router(sync.router)
+app.include_router(bookmarks.router)
+app.include_router(sso.router)
 app.include_router(openapi.router)
 
 STATIC_DIR = os.path.join(HERE, "static")
@@ -86,6 +87,55 @@ def index():
     return JSONResponse({"ok": True, "service": "ugnas-bridge", "ui": "not built yet"})
 
 
+@app.get("/manifest.json")
+def pwa_manifest():
+    """PWA manifest（docs/30 D3）。"""
+    p = os.path.join(STATIC_DIR, "manifest.json")
+    if os.path.isfile(p):
+        return FileResponse(p, media_type="application/manifest+json")
+    return JSONResponse({}, status_code=404)
+
+
+@app.get("/sw.js")
+def pwa_sw():
+    """Service Worker 必须根 scope 伺服（/static/ 下 scope 不覆盖 /）。"""
+    p = os.path.join(STATIC_DIR, "sw.js")
+    if os.path.isfile(p):
+        return FileResponse(p, media_type="application/javascript",
+                            headers={"Service-Worker-Allowed": "/"})
+    return JSONResponse({}, status_code=404)
+
+
 @app.get("/favicon.ico")
 def favicon():
-    return JSONResponse({}, status_code=204)
+    # P1 修复（2026-10-31）：204 语义禁止响应体；原 JSONResponse({}, 204) 带 "{}" body，
+    # 是 "Response content longer than Content-Length" 的违规点之一。
+    from starlette.responses import Response
+    return Response(status_code=204)
+
+
+@app.get("/icons/{name}")
+def icon_file(name: str):
+    """补图标的 favicon 缓存对外服务（公开：图标非敏感，卡片 iconUrl 需浏览器可直连）。
+
+    P1 修复（2026-10-31）：原 FileResponse 按 stat() 大小声明 Content-Length、按 EOF 读文件；
+    与 fix-icons 的「wb 清空重写」并发时发送字节数超过声明，触发
+    RuntimeError: Response content longer than Content-Length。
+    改为一次性读入内存按精确字节数返回（图标均为 KB 级小文件），CL 恒等 body。
+    """
+    if "/" in name or ".." in name:
+        return JSONResponse({"ok": False, "error": "bad name"}, status_code=400)
+    p = os.path.join(STATIC_DIR, "icons", name)   # PWA 应用图标（静态）
+    if not os.path.isfile(p):
+        p = os.path.join(ROOT, "state", "icons", name)  # favicon 缓存（动态）
+    if not os.path.isfile(p):
+        return JSONResponse({"ok": False, "error": "not found"}, status_code=404)
+    mt = ("image/png" if p.endswith(".png")
+          else "image/svg+xml" if p.endswith(".svg") else "application/octet-stream")
+    try:
+        with open(p, "rb") as f:
+            data = f.read(2 * 1024 * 1024)  # 图标上限 2MB，超限截断也保证 CL 一致
+    except OSError:
+        return JSONResponse({"ok": False, "error": "not found"}, status_code=404)
+    from starlette.responses import Response
+    return Response(content=data, media_type=mt)

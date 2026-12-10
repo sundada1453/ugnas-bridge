@@ -48,6 +48,16 @@ class PanelInternal:
 
     # ---------- 公开只读 ----------
     def list_groups(self) -> List[dict]:
+        """分组清单。P2-1（2026-10-31）：线上实测部分状态下该接口返回
+        code=1000 not logged in yet（并非恒公开），与 list_cards 对齐补登录兜底：
+        先按公开只读请求，失败自动登录后重试一次。"""
+        try:
+            return self._list_groups_raw()
+        except InternalUnavailable:
+            self._ensure_login()
+            return self._list_groups_raw()
+
+    def _list_groups_raw(self) -> List[dict]:
         r = self.s.post(f"{self.base}/api/panel/itemIconGroup/getList", json={}, timeout=self.timeout)
         j = r.json()
         if j.get("code") not in (0, 200):
