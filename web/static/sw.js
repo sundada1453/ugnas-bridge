@@ -2,12 +2,11 @@
  *
  * 策略：
  * - precache：应用壳（/、manifest、图标）
- * - 静态同源 GET：cache-first（版本化缓存，activate 清老）
+ * - 前端壳与 /static/*：network-first，保证改完刷新即生效；离线再回缓存
  * - /api/* GET：network-first（成功回写缓存；离线回缓存——离线壳数据源）
  * - /open/*、跨域：不拦截（直达跳转语义不变）
- * - 认证注意：仅缓存 200 响应；不含凭据 body 的接口（健康/应用/卡片/书签清单）
  */
-const VERSION = 'v2.1e-1';
+const VERSION = 'v2.1m-1';
 const SHELL_CACHE = `shell-${VERSION}`;
 const API_CACHE = `api-${VERSION}`;
 const SHELL = ['/', '/manifest.json', '/static/app.css', '/static/app.js', '/icons/appicon-192.png', '/icons/appicon-512.png'];
@@ -30,8 +29,8 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return;      // 跨域（直达跳转）不拦截
-  if (url.pathname.startsWith('/open/')) return;   // 免登直达语义不变
+  if (url.origin !== location.origin) return;
+  if (url.pathname.startsWith('/open/')) return;
   if (url.pathname.startsWith('/api/')) {
     e.respondWith(apiStrategy(req));
     return;
@@ -42,8 +41,6 @@ self.addEventListener('fetch', (e) => {
 async function staticStrategy(req) {
   const url = new URL(req.url);
   const isShell = req.mode === 'navigate' || url.pathname === '/' || url.pathname === '/manifest.json';
-  // 前端壳/样式/脚本：network-first，保证改完刷新就看到（开发与改动期必需）；
-  // 离线时再回缓存。图标等其它静态资源保持 cache-first。
   if (isShell || url.pathname.startsWith('/static/')) {
     try {
       const res = await fetch(req);
@@ -60,16 +57,12 @@ async function staticStrategy(req) {
   }
   const hit = await caches.match(req);
   if (hit) return hit;
-  try {
-    const res = await fetch(req);
-    if (res.ok && res.type === 'basic') {
-      const c = await caches.open(SHELL_CACHE);
-      c.put(req, res.clone());
-    }
-    return res;
-  } catch (err) {
-    throw err;
+  const res = await fetch(req);
+  if (res.ok && res.type === 'basic') {
+    const c = await caches.open(SHELL_CACHE);
+    c.put(req, res.clone());
   }
+  return res;
 }
 
 const API_CACHEABLE = /^\/api\/(apps|cards|health|bookmarks|sync\/runs|config\/(ugreen_devices|sync_target|groups))/;

@@ -1,228 +1,592 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ugnas-bridge 管理台</title>
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#111111">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ugnas-bridge">
-<link rel="apple-touch-icon" href="/icons/appicon-192.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/icons/appicon-192.png">
-<link rel="stylesheet" href="/static/app.css"></head>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>ugnas-bridge 管理台</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#F6F7F9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ugnas-bridge">
+  <link rel="apple-touch-icon" href="/icons/appicon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/appicon-192.png">
+  <link rel="stylesheet" href="/static/app.css?v=2.1m-1">
+</head>
 <body>
 
-<!-- 登录/初始化 -->
-<div id="gate" class="center"><div class="card login">
-  <h1>ugnas-bridge</h1><p id="gateSub">加载中…</p>
-  <input id="pw" type="password" placeholder="管理口令（至少 8 位）" autocomplete="off">
-  <button class="btn" id="gateBtn" style="width:100%;margin-top:12px">进入</button>
-  <div class="msg" id="gateMsg"></div>
-</div></div>
-
-<!-- 主界面 -->
-<div id="shell" class="hide">
-  <div class="top">
-    <div class="brand"><span class="logo">ug</span>ugnas-bridge<small>v2.1</small></div>
-    <div class="nav">
-      <button data-page="dashboard" class="on">仪表盘</button>
-      <button data-page="apps">应用清单</button>
-      <button data-page="sync">同步任务</button>
-      <button data-page="bookmarks">书签</button>
-      <button data-page="settings">设置</button>
-    </div>
-    <div class="spacer"></div>
-    <button class="btn ghost" id="logout">退出</button>
-  </div>
-  <div class="wrap">
-    <!-- 仪表盘 -->
-    <div id="page-dashboard" class="page">
-      <div class="pgrow">
-        <div><h1 class="pg">仪表盘</h1><p class="sub" id="dashSub">加载中…</p></div>
-        <div class="pgact"><button class="btn sm ghost" id="btnHealthRun">立即探测</button><span class="msg" id="healthMsg"></span></div>
-      </div>
-      <div class="card" style="margin-bottom:14px">
-        <h3>快速直达 <span class="hint">点击卡片免登录直达 · 状态点 = 健康探测结果</span></h3>
-        <div class="quick-grid" id="quickGrid"></div>
-      </div>
-      <div class="card" id="anomalyCard" style="margin-bottom:14px;display:none">
-        <h3>需要关注 <span class="hint" id="anomalyHint">探测为不可达的端口，点击仍可尝试打开</span></h3>
-        <div class="chips" id="anomalyList"></div>
-      </div>
-      <div class="card" style="margin-bottom:14px">
-        <h3>服务状态</h3>
-        <div class="dev-grid" id="devGrid"></div>
-      </div>
-      <div class="card">
-        <h3>最近同步记录 <a class="hint" href="javascript:void 0" id="goSync2">前往同步 →</a></h3>
-        <div class="table-wrap" style="border:none" id="runsWrap"><table style="min-width:560px"><thead><tr><th>时间</th><th>模式</th><th>执行/成功/失败</th><th>快照</th></tr></thead><tbody id="runsRows"></tbody></table></div>
-      </div>
-    </div>
-    <!-- 应用清单 -->
-    <div id="page-apps" class="page hide">
-      <h1 class="pg">应用清单</h1>
-      <p class="sub">卡片即入口：图标 + 健康状态点 + 一次点击免登录直达</p>
-      <div class="toolbar">
-        <button class="btn" id="btnDiscover">一键发现</button>
-        <button class="btn ghost" id="btnManual">手动绑定端口</button>
-        <input id="appFilter" class="search" placeholder="搜索应用 / 端口…">
-        <select id="fHealth"><option value="">全部健康</option><option value="up">可达</option><option value="down">异常</option><option value="off">未探测</option></select>
-        <select id="fSrc"><option value="">全部来源</option><option value="portMapping">接口发现</option><option value="host-container">宿主应用</option><option value="container-scan">自动扫描</option><option value="manual">手动绑定</option></select>
-        <div class="spacer"></div>
-        <div class="viewseg">
-          <button class="btn sm ghost" id="vwCard">卡片</button>
-          <button class="btn sm ghost" id="vwTable">表格</button>
+  <!-- 登录 / 初始化门 -->
+  <div id="gate" class="gate-wrap">
+    <div class="gate-card">
+      <div class="gate-brand">
+        <span class="brand-mark">ug</span>
+        <div>
+          <h1>ugnas-bridge</h1>
+          <p id="gateSub">加载中…</p>
         </div>
-        <span class="msg" id="appsMsg"></span>
       </div>
-      <div id="scanBox" class="hide" style="margin-bottom:14px">
-        <div class="card" style="padding:14px 18px">
-          <div style="display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)">
-            <span id="scanText">正在连接绿联…</span><span id="scanPct">0%</span>
+      <label class="field-label" for="pw">管理口令</label>
+      <div class="pw-wrap">
+        <input id="pw" type="password" placeholder="请输入管理口令（至少 8 位）" autocomplete="current-password">
+        <button type="button" class="pw-eye" data-pw-for="pw">显示</button>
+      </div>
+      <button class="btn primary full" id="gateBtn" style="margin-top:14px">进入管理台</button>
+      <div class="msg" id="gateMsg"></div>
+    </div>
+  </div>
+
+  <!-- 主界面壳层 -->
+  <div id="shell" class="shell hide">
+    <div class="sb-mask" id="sbMask"></div>
+
+    <!-- 左侧固定导航栏（Magpie 分组风格） -->
+    <aside class="sidebar" id="sidebar" aria-label="主导航">
+      <div class="sb-top">
+        <div class="sb-brand">
+          <span class="brand-mark">ug</span>
+          <span class="brand-name">ugnas-bridge</span>
+          <span class="brand-ver">v2.1</span>
+        </div>
+        <button type="button" class="icon-btn sb-close" id="sbClose" aria-label="收起导航">×</button>
+      </div>
+
+      <nav class="sb-nav">
+        <div class="nav-group">
+          <div class="nav-glabel">运行</div>
+          <button type="button" class="nav-item on" data-page="dashboard">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg>
+            <span class="nav-tx">仪表盘</span>
+          </button>
+          <button type="button" class="nav-item" data-page="apps">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg>
+            <span class="nav-tx">应用清单</span>
+            <span class="nav-badge hide" id="navAppsCnt">0</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-glabel">同步</div>
+          <button type="button" class="nav-item" data-page="sync">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 5.5H4.2l2.2-2.2M3.5 10.5h8.3l-2.2 2.2"/></svg>
+            <span class="nav-tx">同步任务</span>
+            <span class="nav-badge hide" id="navSyncCnt">0</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-glabel">扩展</div>
+          <button type="button" class="nav-item" data-page="bookmarks">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.5h8a1 1 0 0 1 1 1v10l-5-3-5 3v-10a1 1 0 0 1 1-1z"/></svg>
+            <span class="nav-tx">书签</span>
+            <span class="nav-badge hide" id="navBmCnt">0</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- 左下角固定卡片 + 设置 + 在线状态 -->
+      <div class="sb-bottom">
+        <div class="sb-card" id="sbCard" role="button" tabindex="0" title="点击返回仪表盘查看详况">
+          <div class="sb-card-head">
+            <span>已纳管服务</span>
+            <span class="sb-card-sub" id="sbCardRate">—</span>
           </div>
-          <div class="progress"><i id="scanBar"></i></div>
+          <div class="sb-card-val" id="sbCardVal">—</div>
+          <div class="sb-card-note" id="sbCardNote">等待数据加载…</div>
+          <div class="sb-spark" id="sbSpark"></div>
+        </div>
+
+        <button type="button" class="nav-item sb-settings-btn" data-page="settings">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.2"/><path d="M13.2 9.4l.8-1.4-.8-1.4-1.3-.3a4.6 4.6 0 0 0-.6-1l.4-1.3-1.4-.8-1 .9a4.6 4.6 0 0 0-1.2 0l-1-.9-1.4.8.4 1.3a4.6 4.6 0 0 0-.6 1l-1.3.3L2 8l.8 1.4 1.3.3c.2.4.4.7.6 1l-.4 1.3 1.4.8 1-.9c.4.1.8.1 1.2 0l1 .9 1.4-.8-.4-1.3c.2-.3.4-.6.6-1z"/></svg>
+          <span class="nav-tx">设置</span>
+        </button>
+
+        <div class="sb-status">
+          <span class="sb-status-main">
+            <span class="dot off" id="sbDot"></span>
+            <span class="sb-host" id="sbHost">本地桥接</span>
+          </span>
+          <button type="button" class="btn-link" id="logout">退出</button>
         </div>
       </div>
-      <div class="app-cards" id="appCards"></div>
-      <div class="table-wrap hide" id="appTableWrap">
-        <table><thead><tr><th>应用</th><th>端口</th><th>健康</th><th>纳管卡片</th><th>来源</th><th>操作</th></tr></thead><tbody id="appRows"></tbody></table>
+    </aside>
+
+    <!-- 右侧主内容区 -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-menu-btn" id="sbOpen" aria-label="打开菜单">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+          </button>
+          <div class="breadcrumb" id="breadcrumb">
+            <span class="bc-group">运行</span>
+            <span class="bc-sep">/</span>
+            <span class="bc-cur">仪表盘</span>
+          </div>
+        </div>
+        <div class="topbar-actions" id="topActions"></div>
+      </header>
+
+      <main class="content">
+        <div class="page-inner">
+
+          <!-- 1. 仪表盘 -->
+          <section id="page-dashboard" class="page">
+            <div class="status-banner" id="dashBanner">
+              <div class="sb-left">
+                <span class="dot off" id="dashDot"></span>
+                <div>
+                  <div class="sb-title" id="dashSub">加载中…</div>
+                  <div class="sb-meta" id="dashMeta">正在读取设备、托管卡片与探测状态</div>
+                </div>
+              </div>
+              <div class="sb-right">
+                <span class="msg-inline" id="healthMsg"></span>
+                <button type="button" class="btn sm hide" id="btnJumpDown">查看异常 ›</button>
+              </div>
+            </div>
+
+            <div class="overview-grid" id="devGrid"></div>
+
+            <div class="section-block">
+              <div class="section-head">
+                <h2 class="section-title">快速直达</h2>
+                <span class="section-hint">精选高频应用 · 同应用多端口已聚合并优先展示 Web 入口</span>
+              </div>
+              <div class="mlist" id="quickGrid"></div>
+            </div>
+
+            <div class="section-block hide" id="anomalyCard">
+              <div class="section-head">
+                <h2 class="section-title">需要关注 <span class="count-pill red" id="anomalyCnt">0</span></h2>
+                <div class="section-links">
+                  <span class="section-hint" id="anomalyHint">探测不可达端口</span>
+                  <button type="button" class="btn-link" id="goAppsDown">在清单中筛选 ›</button>
+                  <button type="button" class="btn-link" id="goSyncAnom">前往同步 ›</button>
+                </div>
+              </div>
+              <div class="mlist" id="anomalyList"></div>
+            </div>
+
+            <div class="section-block">
+              <div class="section-head">
+                <h2 class="section-title">最近同步记录</h2>
+                <button type="button" class="btn-link" id="goSync2">前往同步任务 ›</button>
+              </div>
+              <div class="mlist" id="runsList"></div>
+            </div>
+          </section>
+
+          <!-- 2. 应用清单 -->
+          <section id="page-apps" class="page hide">
+            <div class="seg-tabs" id="appsSubTabs">
+              <button type="button" class="seg-tab on" data-sub="discovered">已发现应用 <span class="seg-cnt" id="cntDiscovered">0</span></button>
+              <button type="button" class="seg-tab" data-sub="candidates">待纳管候选 <span class="seg-cnt" id="cntCand">未扫描</span></button>
+            </div>
+
+            <!-- 子视图 A：已发现应用 -->
+            <div id="appsSubDiscovered">
+              <div id="scanBox" class="progress-panel hide">
+                <div class="progress-head">
+                  <span id="scanText">正在连接绿联（RSA 登录）…</span>
+                  <span id="scanPct" class="tnum">15%</span>
+                </div>
+                <div class="progress-track"><i id="scanBar"></i></div>
+              </div>
+
+              <div class="toolbar">
+                <div class="search-box">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L13.5 13.5"/></svg>
+                  <input id="appFilter" type="search" placeholder="搜索应用名或端口…">
+                </div>
+                <select id="fHealth" aria-label="按健康状态筛选">
+                  <option value="">全部状态</option>
+                  <option value="up">可达</option>
+                  <option value="down">异常</option>
+                  <option value="off">未探测</option>
+                </select>
+                <select id="fSrc" aria-label="按来源筛选">
+                  <option value="">全部来源</option>
+                  <option value="portMapping">接口发现</option>
+                  <option value="container-scan">自动扫描</option>
+                  <option value="host-container">宿主应用</option>
+                  <option value="host-process">宿主进程</option>
+                  <option value="manual">手动绑定</option>
+                </select>
+                <select id="fSort" aria-label="排序方式">
+                  <option value="down_first">异常优先</option>
+                  <option value="port_asc">端口升序</option>
+                  <option value="name_asc">名称 A–Z</option>
+                </select>
+                <div class="spacer"></div>
+                <div class="viewseg" role="group" aria-label="视图切换">
+                  <button type="button" class="on" id="vwList">列表</button>
+                  <button type="button" id="vwCard">卡片</button>
+                  <button type="button" id="vwTable">表格</button>
+                </div>
+              </div>
+
+              <div class="inline-feedback" id="appsMsg"></div>
+              <div class="mlist" id="appList"></div>
+              <div class="app-cards hide" id="appCards"></div>
+              <div class="table-wrap hide" id="appTableWrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>应用</th>
+                      <th>端口</th>
+                      <th>状态</th>
+                      <th>面板同步</th>
+                      <th>来源</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="appRows"></tbody>
+                </table>
+              </div>
+              <p class="foot-note" id="appCount"></p>
+            </div>
+
+            <!-- 子视图 B：待纳管候选 -->
+            <div id="appsSubCandidates" class="hide">
+              <div class="info-card">
+                <div>
+                  <div class="info-title">发现未纳管的本机 Web 服务</div>
+                  <div class="info-desc">扫描 NAS 上已有 HTTP 响应且有网页标题、但尚未在 Sun-Panel 建卡的端口，支持一键纳管到当前目标分组或永久忽略。</div>
+                </div>
+                <button type="button" class="btn" id="btnScanCand">重新扫描候选</button>
+              </div>
+              <div class="inline-feedback" id="candMsg"></div>
+              <div class="mlist" id="candBox">
+                <div class="empty-row">点击右上或上方「重新扫描候选」开始探测本机未纳管端口</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. 同步任务 -->
+          <section id="page-sync" class="page hide">
+            <div class="info-card sync-guide">
+              <div>
+                <div class="info-title">NAS 应用与 Sun-Panel 托管卡片比对</div>
+                <div class="info-desc">只读预览不会修改面板；仅管理指向本机 <code>/open/</code> 入口的托管卡。执行同步自动留快照，随时可回滚。</div>
+                <div class="legend">
+                  <span class="lg"><i class="dot g"></i><b>新增</b> 应用有、面板无卡，将新建</span>
+                  <span class="lg"><i class="dot a"></i><b>更新</b> 标题/图标/地址不一致，将覆写</span>
+                  <span class="lg"><i class="dot r"></i><b>过期</b> 面板卡在但应用已不在，按处置执行</span>
+                  <span class="lg"><i class="dot a"></i><b>待确认</b> 证据不足保守挂起，不误删</span>
+                  <span class="lg"><i class="dot off"></i><b>无变化</b> 两边一致，跳过</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="toolbar">
+              <button type="button" class="btn sm" id="btnOnlyExp">仅选过期</button>
+              <button type="button" class="btn sm" id="btnSelectAll">全选可变更项</button>
+              <button type="button" class="btn sm" id="btnFixIcons">一键补图标</button>
+              <div class="spacer"></div>
+              <label class="inline-label" for="targetGroup">新卡目标分组</label>
+              <select id="targetGroup" style="min-width:140px"><option value="">加载中…</option></select>
+              <button type="button" class="btn sm" id="btnNewGroup">＋ 新建分组</button>
+            </div>
+
+            <div class="inline-feedback" id="syncSrc"></div>
+            <div class="inline-feedback" id="syncMsg"></div>
+            <div class="chips filter-chips" id="chips"></div>
+
+            <div class="panel-unified">
+              <div id="syncPanel">
+                <div class="empty-state" id="syncEmpty">
+                  <div class="empty-title">准备比对四态差异</div>
+                  <p class="empty-desc">点击「刷新四态预览」仅读取面板与 NAS 当前状态并计算差异，不会写入或删除任何卡片。首次同步建议先确认右上「新卡目标分组」。</p>
+                  <div class="empty-actions">
+                    <button type="button" class="btn primary" id="btnEmptyPreview">刷新四态预览</button>
+                  </div>
+                </div>
+              </div>
+              <div class="footerbar">
+                <span id="selInfo" class="sel-info">未选择变更项</span>
+                <div class="spacer"></div>
+                <button type="button" class="btn" id="btnRollback">回滚上次</button>
+                <button type="button" class="btn primary" id="btnApply" disabled>执行同步（0 项）</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. 书签 -->
+          <section id="page-bookmarks" class="page hide">
+            <div class="toolbar">
+              <div class="search-box">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L13.5 13.5"/></svg>
+                <input id="bmFilter" type="search" placeholder="搜索书签名称或域名…">
+              </div>
+              <span class="count-pill" id="bmCount">0 条</span>
+              <span class="section-hint">原始 URL 直达面板独立分组，不经 /open 桥接</span>
+              <div class="spacer"></div>
+              <span class="inline-feedback" id="bmMsg"></span>
+            </div>
+            <div class="mlist" id="bmGrid"></div>
+          </section>
+
+          <!-- 5. 设置（5 张独立卡片） -->
+          <section id="page-settings" class="page hide">
+            <!-- 卡 1：绿联 NAS 连接 -->
+            <div class="set-card">
+              <div class="set-head">
+                <div>
+                  <h3>1. 绿联 NAS 连接</h3>
+                  <p>用于容器发现、应用清单与免登录隧道签发（多设备聚合将在 v2.2 开放，当前数据结构已隔离）</p>
+                </div>
+                <span class="pill ok hide" id="ugCredBadge">✓ 凭据已存</span>
+              </div>
+              <div class="devlist" id="devList"></div>
+              <div class="form-grid">
+                <div class="form-row">
+                  <label for="ugBase">访问地址</label>
+                  <input id="ugBase" placeholder="https://192.168.5.10:9443 或 https://xxx.ug.link">
+                </div>
+                <div class="form-row">
+                  <label for="ugUser">用户名</label>
+                  <input id="ugUser" placeholder="dhadmin">
+                </div>
+                <div class="form-row">
+                  <label for="ugCred">登录密码</label>
+                  <div class="pw-wrap">
+                    <input id="ugCred" type="password" autocomplete="new-password" placeholder="留空表示不修改已存密码">
+                    <button type="button" class="pw-eye" data-pw-for="ugCred">显示</button>
+                  </div>
+                </div>
+              </div>
+              <div class="set-foot">
+                <button type="button" class="btn" id="btnTestUg">测试连接</button>
+                <span class="msg-inline" id="ugMsg"></span>
+                <div class="spacer"></div>
+                <button type="button" class="btn primary" id="btnSaveUg">保存 NAS 连接</button>
+              </div>
+            </div>
+
+            <!-- 卡 2：同步与健康偏好 -->
+            <div class="set-card">
+              <div class="set-head">
+                <div>
+                  <h3>2. 同步与健康偏好</h3>
+                  <p>新卡默认写入分组即时生效；探测地址用于判断端口可达性，留空不伪造绿色状态</p>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-row">
+                  <label for="targetGroup2">新卡目标分组</label>
+                  <div class="inline-field">
+                    <select id="targetGroup2"><option value="">加载中…</option></select>
+                    <span class="field-hint">仅对新建卡生效，与同步页联动</span>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label for="healthHost">健康探测地址</label>
+                  <input id="healthHost" placeholder="NAS 内网 IP 或 Tailscale IP（如 192.168.5.10）">
+                </div>
+              </div>
+              <div class="set-foot">
+                <span class="msg-inline" id="prefMsg"></span>
+                <div class="spacer"></div>
+                <button type="button" class="btn primary" id="btnSavePref">保存偏好配置</button>
+              </div>
+            </div>
+
+            <!-- 卡 3：Sun-Panel 基础连接 -->
+            <div class="set-card">
+              <div class="set-head">
+                <div>
+                  <h3>3. Sun-Panel 基础连接</h3>
+                  <p>同步按 URL 签名判定归属，仅管理指向本机 /open/ 的托管卡，绝不误改自建卡</p>
+                </div>
+                <span class="pill ok hide" id="spTokenBadge">✓ Token 已存</span>
+              </div>
+              <div class="form-grid">
+                <div class="form-row">
+                  <label for="spBase">面板地址</label>
+                  <input id="spBase" placeholder="http://192.168.5.10:3002">
+                </div>
+                <div class="form-row">
+                  <label for="spToken">OpenAPI Token</label>
+                  <div class="pw-wrap">
+                    <input id="spToken" type="password" autocomplete="new-password" placeholder="留空表示不修改已存 Token">
+                    <button type="button" class="pw-eye" data-pw-for="spToken">显示</button>
+                  </div>
+                </div>
+              </div>
+              <div class="set-foot">
+                <button type="button" class="btn" id="btnTestSp">测试连接</button>
+                <span class="msg-inline" id="spMsg"></span>
+                <div class="spacer"></div>
+                <button type="button" class="btn primary" id="btnSaveSp">保存面板连接</button>
+              </div>
+            </div>
+
+            <!-- 卡 4：Sun-Panel 管理员权限（高危安全隔离） -->
+            <div class="set-card danger-zone">
+              <div class="set-head">
+                <div>
+                  <h3>4. Sun-Panel 管理员权限</h3>
+                  <p>高权限安全隔离区：常规建卡与移回收站仅需基础 Token；仅需永久删除过期卡时填写管理员账号</p>
+                </div>
+                <span class="pill" id="delState">删除：未解锁</span>
+              </div>
+              <div class="form-grid">
+                <div class="form-row">
+                  <label for="spAdminUser">管理员账号</label>
+                  <input id="spAdminUser" placeholder="可选，填写并保存后解锁永久删除">
+                </div>
+                <div class="form-row">
+                  <label for="spAdminCred">管理员口令</label>
+                  <div class="pw-wrap">
+                    <input id="spAdminCred" type="password" autocomplete="new-password" placeholder="可选，加密存储、不回显">
+                    <button type="button" class="pw-eye" data-pw-for="spAdminCred">显示</button>
+                  </div>
+                </div>
+              </div>
+              <div class="set-foot">
+                <button type="button" class="btn danger-ghost" id="btnRemoveAdmin">移除管理员</button>
+                <span class="msg-inline" id="adminMsg"></span>
+                <div class="spacer"></div>
+                <button type="button" class="btn primary" id="btnSaveAdmin">保存管理员权限</button>
+              </div>
+            </div>
+
+            <!-- 卡 5：SSO 应用层代登 -->
+            <div class="set-card">
+              <div class="set-head">
+                <div>
+                  <h3>5. SSO 应用层代登</h3>
+                  <p>录入后点卡片可免输应用账号；留空或关闭网关则回退由应用自身登录页处理</p>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-row">
+                  <label for="ssoGate">网关开关</label>
+                  <select id="ssoGate">
+                    <option value="on">开启（卡片走 SSO 网关端口）</option>
+                    <option value="off">关闭（直连回退应用原端口）</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="ssoEmbyUser">Emby 账号</label>
+                  <input id="ssoEmbyUser" placeholder="Emby 用户名">
+                </div>
+                <div class="form-row">
+                  <label for="ssoEmbyPass">Emby 密码 <span class="cred-tag hide" id="embyPassBadge">已存</span></label>
+                  <div class="pw-wrap">
+                    <input id="ssoEmbyPass" type="password" autocomplete="new-password" placeholder="留空表示不修改已存密码">
+                    <button type="button" class="pw-eye" data-pw-for="ssoEmbyPass">显示</button>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label for="ssoOlUser">OpenList 账号</label>
+                  <input id="ssoOlUser" placeholder="OpenList 用户名">
+                </div>
+                <div class="form-row">
+                  <label for="ssoOlPass">OpenList 密码 <span class="cred-tag hide" id="olPassBadge">已存</span></label>
+                  <div class="pw-wrap">
+                    <input id="ssoOlPass" type="password" autocomplete="new-password" placeholder="留空表示不修改已存密码">
+                    <button type="button" class="pw-eye" data-pw-for="ssoOlPass">显示</button>
+                  </div>
+                </div>
+              </div>
+              <div class="set-foot">
+                <span class="msg-inline" id="ssoMsg"></span>
+                <div class="spacer"></div>
+                <button type="button" class="btn primary" id="btnSsoSave">保存 SSO 配置</button>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- 移动端底部 5 Tab -->
+    <nav class="mtabs" aria-label="移动端导航">
+      <button type="button" data-page="dashboard" class="on"><span class="mi">⌂</span><span>仪表盘</span></button>
+      <button type="button" data-page="apps"><span class="mi">☰</span><span>应用</span></button>
+      <button type="button" data-page="sync"><span class="mi">⇄</span><span>同步</span></button>
+      <button type="button" data-page="bookmarks"><span class="mi">★</span><span>书签</span></button>
+      <button type="button" data-page="settings"><span class="mi">⚙</span><span>设置</span></button>
+    </nav>
+  </div>
+
+  <!-- 440px 单应用详情抽屉 -->
+  <div id="drawerBackdrop" class="drawer-backdrop hide"></div>
+  <aside id="appDrawer" class="drawer hide" aria-label="应用详情">
+    <div class="drawer-head">
+      <div class="drawer-title-wrap">
+        <div class="app-ic lg" id="drIcon"></div>
+        <div class="drawer-titles">
+          <h2 id="drName">—</h2>
+          <div class="drawer-sub" id="drSub">—</div>
+        </div>
       </div>
-      <p style="color:var(--muted2);font-size:.78rem;margin-top:12px" id="appCount"></p>
-      <div class="card" style="margin-top:14px">
-        <h3>未纳管应用 <span class="hint">NAS 上有 HTTP 响应但尚未建卡的端口 · 非法 Web 端口不会出现</span></h3>
-        <div id="candBox" style="color:var(--muted);font-size:.85rem">点击「重新扫描候选」检测</div>
-        <div class="toolbar" style="margin:10px 0 0"><button class="btn ghost sm" id="btnScanCand">重新扫描候选</button><span class="msg" id="candMsg"></span></div>
+      <button type="button" class="icon-btn" id="drClose" aria-label="关闭详情">×</button>
+    </div>
+    <div class="drawer-body" id="drBody"></div>
+  </aside>
+
+  <!-- 就地 Popover 菜单 -->
+  <div id="rowPopover" class="popover hide" role="menu"></div>
+
+  <!-- 弹窗：手动绑定端口 -->
+  <div id="modal" class="modal hide">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>手动绑定端口</h2>
+        <button type="button" class="icon-btn" id="mCloseX">×</button>
+      </div>
+      <p class="modal-desc">支持批量粘贴，每行「端口 可选名称」或逗号分隔。例如：<code>6080 vnc</code></p>
+      <textarea id="manualText" rows="6" placeholder="6080 vnc&#10;5199 openchatcat"></textarea>
+      <div class="manual-preview" id="manualPreview"></div>
+      <div class="msg" id="manualMsg"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="mCancel">取消</button>
+        <button type="button" class="btn primary" id="mOk">确认绑定</button>
       </div>
     </div>
-    <!-- 同步任务 -->
-    <div id="page-sync" class="page hide">
-      <h1 class="pg">同步任务</h1>
-      <p class="sub">这里把「NAS 上跑着的应用」和「Sun-Panel 里的卡片」对一遍，只改你勾选的部分，改完留快照可回滚。</p>
-      <div class="legend">
-        <span class="lg"><i class="dot g"></i><b>新增</b>应用有、面板没卡，将新建</span>
-        <span class="lg"><i class="dot a"></i><b>更新</b>卡在但标题/图标/地址不一致，将改写</span>
-        <span class="lg"><i class="dot r"></i><b>过期</b>卡在但应用已不在，按你选的处理</span>
-        <span class="lg"><i class="dot" style="background:var(--amber)"></i><b>待确认</b>端口有响应但归属不清，需你看一眼</span>
-        <span class="lg"><i class="dot" style="background:var(--gray)"></i><b>无变化</b>两边一致，不动</span>
+  </div>
+
+  <!-- 弹窗：添加/编辑书签 -->
+  <div id="bmModal" class="modal hide">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="bmModalTitle">添加书签</h2>
+        <button type="button" class="icon-btn" id="bmCloseX">×</button>
       </div>
-      <p class="readonly">只读预览不会改面板；点「执行同步」才写入，且只写勾选项；每次执行自动留快照，「回滚上次」可退回。</p>
-      <div class="toolbar">
-        <button class="btn" id="btnPreview">刷新四态预览</button>
-        <button class="btn ghost" id="btnOnlyExp">仅选过期</button>
-        <button class="btn ghost" id="btnSelectAll">全选</button>
-        <button class="btn ghost" id="btnFixIcons">一键补图标</button>
-        <span class="spacer"></span>
-        <label style="color:var(--muted);font-size:.82rem;white-space:nowrap">新卡目标分组</label>
-        <select id="targetGroup" style="width:auto;min-width:130px"><option value="">加载中…</option></select>
-        <button class="btn ghost sm" id="btnNewGroup">＋新建分组</button>
-        <span class="msg" id="syncMsg"></span>
+      <div class="form-grid" style="margin-top:8px">
+        <div class="form-row"><label for="bmTitle">名称</label><input id="bmTitle" placeholder="留空自动提取域名"></div>
+        <div class="form-row"><label for="bmUrl">URL</label><input id="bmUrl" placeholder="https://example.com"></div>
       </div>
-      <div class="msg" id="syncSrc"></div>
-      <div class="chips" id="chips"></div>
-      <div class="panel" id="syncPanel"><div class="fold" id="syncEmpty">
-        <b>还没加载数据</b><br>点左上「刷新四态预览」：只会读取面板与 NAS 现状并算出差异，不会改动任何卡片。<br>
-        首次使用建议先确认右上「新卡目标分组」，再预览、勾选、执行。</div></div>
-      <div class="footerbar" style="border-radius:0 0 var(--radius) var(--radius)">
-        <span id="selInfo" style="color:var(--muted);font-size:.88rem">未选择</span>
-        <div class="spacer"></div>
-        <button class="btn ghost" id="btnRollback">回滚上次</button>
-        <button class="btn green" id="btnApply" disabled>执行同步（0 项）</button>
-      </div>
-    </div>
-    <!-- 书签（v2.1c M4） -->
-    <div id="page-bookmarks" class="page hide">
-      <h1 class="pg">书签</h1>
-      <p class="sub">任意网页收进面板 · 原始 URL 直达（不经 /open 桥接）· 同步到独立分组，不参与应用四态</p>
-      <div class="toolbar">
-        <button class="btn" id="btnBmAdd">＋ 添加书签</button>
-        <input id="bmFilter" class="search" placeholder="搜索书签…">
-        <div class="spacer"></div>
-        <button class="btn ghost" id="btnBmFixIcons">补图标</button>
-        <button class="btn green" id="btnBmSync">同步到面板</button>
-        <span class="tag blue" id="bmCount">0 条</span>
-        <span class="msg" id="bmMsg"></span>
-      </div>
-      <div class="bm-grid" id="bmGrid"></div>
-    </div>
-    <!-- 书签编辑弹窗 -->
-    <div id="bmModal" class="modal hide"><div class="card">
-      <h2 style="font-size:1.05rem;margin-bottom:6px" id="bmModalTitle">添加书签</h2>
-      <div class="row"><label>名称</label><input id="bmTitle" placeholder="留空自动取域名"></div>
-      <div class="row"><label>URL</label><input id="bmUrl" placeholder="https://…"></div>
       <div class="msg" id="bmEditMsg"></div>
-      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px">
-        <button class="btn ghost" id="bmCancel">取消</button><button class="btn" id="bmSave">保存</button>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="bmCancel">取消</button>
+        <button type="button" class="btn primary" id="bmSave">保存</button>
       </div>
-    </div></div>
-    <!-- 设置 -->
-    <div id="page-settings" class="page hide">
-      <h1 class="pg">设置</h1>
-      <p class="sub">连接配置与健康探测 · 两级密码设计不变 · 绿联支持多设备结构（本期单设备接入）</p>
-      <div class="section" style="margin-top:0"><h2>绿联 NAS 设备</h2>
-        <div class="devlist" id="devList"></div>
-        <div class="toolbar" style="margin-top:10px">
-          <button class="btn ghost sm" id="btnAddDev">＋ 新增设备</button>
-          <span style="color:var(--muted2);font-size:.8rem">多设备接入将在 v2.2 开放（本期数据结构已按设备隔离）</span>
-        </div>
-        <div class="panel" style="padding:16px;margin-top:10px">
-          <h3 style="font-size:.92rem;margin-bottom:10px">编辑当前设备</h3>
-          <div class="row"><label>访问地址</label><input id="ugBase" placeholder="https://xxx.ug.link"></div>
-          <div class="row"><label>用户名</label><input id="ugUser" placeholder="dhadmin"></div>
-          <div class="row"><label>密码</label><input id="ugCred" type="password" placeholder="留空表示不修改"></div>
-          <div class="row"><label>同步目标分组</label><select id="targetGroup2" style="max-width:320px"><option value="">加载中…</option></select>
-            <span style="color:var(--muted2);font-size:.78rem">仅对新建卡生效；与同步页选择器联动（按当前设备存储）</span></div>
-          <div class="row"><label></label><button class="btn ghost" id="btnTestUg">测试连接</button><span class="msg" id="ugMsg"></span></div>
-        </div>
-      </div>
-      <div class="section"><h2>Sun-Panel</h2><div class="panel" style="padding:16px">
-        <div class="row"><label>面板地址</label><input id="spBase" placeholder="http://ip:3002"></div>
-        <div class="row"><label>OpenAPI Token</label><input id="spToken" type="password" placeholder="留空表示不修改"></div>
-        <div class="row"><label>管理员账号</label><input id="spAdminUser" placeholder="可选，填了才解锁删除/深度管理"></div>
-        <div class="row"><label>管理员口令</label><input id="spAdminCred" type="password" placeholder="可选，加密存储、不回显"></div>
-        <div class="row"><label></label><span style="color:var(--muted);font-size:.85rem">同步按 URL 签名判定归属：只管理指向本机 /open/ 入口的托管卡；其余卡片一律不参与、不删除。</span></div>
-        <div class="row"><label></label><button class="btn ghost" id="btnTestSp">测试连接</button><button class="btn ghost" id="btnRemoveAdmin">移除管理员</button><span class="msg" id="spMsg"></span><span class="tag gray" id="delState">删除：未解锁</span></div>
-      </div></div>
-      <div class="section"><h2>健康监测</h2><div class="panel" style="padding:16px">
-        <div class="row"><label>探测地址</label><input id="healthHost" placeholder="NAS 内网 IP 或 Tailscale IP（如 100.111.245.21）"></div>
-        <div class="row"><label></label><span style="color:var(--muted);font-size:.85rem">用于仪表盘端口可达性探测；未配置时显示「未探测」，不伪造绿色状态。健康数据按设备隔离存储。</span></div>
-      </div></div>
-      <div class="section"><h2>SSO 网关</h2><div class="panel" style="padding:16px">
-        <div class="row"><label>网关开关</label><select id="ssoGate"><option value="on">开启（卡片走网关端口）</option><option value="off">关闭（直连回退，应用原端口）</option></select>
-          <span style="color:var(--muted2);font-size:.78rem">关闭后 /open 回原端口，需应用自身登录</span></div>
-        <div class="row"><label>Emby 账号</label><input id="ssoEmbyUser" placeholder="Emby 用户名"></div>
-        <div class="row"><label>Emby 密码</label><input id="ssoEmbyPass" type="password" autocomplete="new-password" placeholder="留空表示不修改"></div>
-        <div class="row"><label>OpenList 账号</label><input id="ssoOlUser" placeholder="OpenList 用户名"></div>
-        <div class="row"><label>OpenList 密码</label><input id="ssoOlPass" type="password" autocomplete="new-password" placeholder="留空表示不修改"></div>
-        <div class="row"><label></label><button class="btn ghost" id="btnSsoSave">保存 SSO 配置</button><span class="msg" id="ssoMsg"></span>
-          <span style="color:var(--muted);font-size:.8rem;margin-left:8px">录入后启用代登（点卡片免输应用账号）；不录也能用——门禁过后到应用自身登录页手动登一次。</span></div>
-      </div></div>
-      <div class="toolbar" style="margin-top:16px"><button class="btn" id="btnSaveCfg">保存配置</button><span class="msg" id="cfgMsg"></span></div>
     </div>
   </div>
-</div>
 
-<!-- 手动绑定弹窗 -->
-<div id="modal" class="modal hide"><div class="card">
-  <h2 style="font-size:1.05rem;margin-bottom:6px">手动绑定端口</h2>
-  <p style="color:var(--muted);font-size:.85rem;margin-bottom:12px">支持批量粘贴，每行「端口 可选名称」或逗号分隔。例：6080 vnc</p>
-  <textarea id="manualText" rows="7" placeholder="6080 vnc&#10;5199 openchatcat"></textarea>
-  <div class="msg" id="manualMsg"></div>
-  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px">
-    <button class="btn ghost" id="mCancel">取消</button><button class="btn" id="mOk">绑定</button>
+  <!-- 弹窗：通用输入/二次确认弹窗（替代 prompt/confirm） -->
+  <div id="dlgModal" class="modal hide">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="dlgTitle">确认操作</h2>
+        <button type="button" class="icon-btn" id="dlgCloseX">×</button>
+      </div>
+      <div class="dlg-body" id="dlgBody"></div>
+      <input id="dlgInput" class="hide" style="margin-top:10px" placeholder="请输入名称…">
+      <div class="msg" id="dlgErr"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="dlgCancel">取消</button>
+        <button type="button" class="btn primary" id="dlgOk">确认</button>
+      </div>
+    </div>
   </div>
-</div></div>
 
-<div id="toast"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
 
-<!-- 移动端底部 Tab -->
-<nav class="mtabs">
-  <button data-page="dashboard" class="on"><span class="i">⌂</span>仪表盘</button>
-  <button data-page="apps"><span class="i">▦</span>应用</button>
-  <button data-page="sync"><span class="i">⇅</span>同步</button>
-  <button data-page="bookmarks"><span class="i">★</span>书签</button>
-  <button data-page="settings"><span class="i">⚙</span>设置</button>
-</nav>
-
-<script src="/static/app.js" defer></script>
+  <script src="/static/app.js?v=2.1m-1" defer></script>
 </body>
 </html>
