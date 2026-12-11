@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 未发布（2026-12-11 落地路径 + 图标管线）
+### 新增
+- **应用落地路径**：`/open/<port>` 支持 `?p=/xxx` 与内置表（clash/mihomo → `/ui`，clash 7890 → `/ui`，tvbox → `/web/`）。
+  带路径时返回一个 1.2s 的跳转页：先在隐藏 iframe 里跑完绿联授权（种 cookie），再落到子路径；彻底解决
+  clash 打开是 `{"hello":"mihomo"}`、tvbox 是 JSON 的问题。实测 clash 落到 `/ui/#/overview`（MetaCubeXD）。
+- **图标管线 25/40 → 40/40**：别名字典扩到 40+ 条、容器名后缀清洗（`-tvbox-1`/`_postgres`/`-app-1`）、
+  多候选 slug、同应用多端口共享一张图、CDN 无此应用时生成内置字母底图 SVG（`/icons/app-<port>.svg`）。
+
+### 说明
+- Sun-Panel 卡片数量一直是 40 张（不是 25），25 是「有图标的卡」数量；现为 40/40。
+
 ## 未发布（2026-12-10 Magpie 重构，产品经理实现 / 架构师验收）
 ### 重构（纯前端，后端零改动）
 - 全站改 **Magpie 浅色极简**：纯白/极浅灰底 + 1px 淡分割线；桌面固定 232px 左侧分组导航

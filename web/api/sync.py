@@ -587,6 +587,8 @@ def fix_icons(request: Request):
     updated, unmatched, errors, cleared = [], [], [], []
     ok = fail = 0
     bridge_prefix = bridge_base.rstrip("/")
+    from sunpanel.icon import app_key
+    shared = {}          # app_key -> icon_url（同应用多端口共用一张图）
     for c in cards:
         # 已有图标默认不动；指向失效地址的（旧实例 /icons/、file://、空）要重算，
         # 否则旧主机下线后图标全 404，界面一片白。CDN 图标属于正常来源，保留。
@@ -597,6 +599,13 @@ def fix_icons(request: Request):
             if keep:
                 continue
         try:
+            ak = app_key(c.title or c.only_name)
+            if ak in shared:
+                client.update_item(c.only_name, iconUrl=shared[ak])
+                ok += 1
+                updated.append({"only_name": c.only_name, "title": c.title, "port": c.port,
+                                "icon": shared[ak], "source": "shared"})
+                continue
             icon_url, source = resolve(c.title, c.port, cdn_exists=cdn_exists,
                                        favicon_fetch=favicon_fetch,
                                        cache_dir=os.path.join(ROOT, "state", "icons"),
@@ -614,6 +623,8 @@ def fix_icons(request: Request):
                                   "reason": "dashboard-icons 与 favicon 均未命中"})
                 continue
             client.update_item(c.only_name, iconUrl=icon_url)
+            if ak:
+                shared[ak] = icon_url
             ok += 1
             updated.append({"only_name": c.only_name, "title": c.title, "port": c.port,
                             "icon": icon_url, "source": source})
