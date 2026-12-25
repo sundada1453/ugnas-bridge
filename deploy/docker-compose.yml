@@ -1,0 +1,22 @@
+services:
+  ugnas-bridge:
+    image: ghcr.io/sundada1453/ugnas-bridge:latest
+    container_name: ugnas-bridge
+    restart: unless-stopped
+    ports:
+      - "8770:8770"
+    environment:
+      UGNAS_BRIDGE_PORT: "8770"
+      # 生成卡片链接与图标地址时使用的外部可访问基址（不要带末尾斜杠）
+      UGNAS_BRIDGE_BASE: "http://<你的NAS内网IP或域名>:8770"
+      # 兼容旧式 ?k= 链接的全站口令；请务必替换为随机字符串
+      UGNAS_BRIDGE_KEY: "<请替换为32位随机字符串>"
+      # 可选：固定加密种子；不填时首次启动自动生成并持久化在 /app/state/seed
+      # UGNAS_BRIDGE_SEED: "<可选固定随机串>"
+      UGNAS_BRIDGE_DB: "/app/state/ugnas_bridge.db"
+      UGNAS_LOG_DIR: "/app/logs"
+      # HEALTH 探测周期（秒），默认 300
+      # UGNAS_HEALTH_INTERVAL: "300"
+    volumes:
+      - "./state:/app/state"
+      - "./logs:/app/logs"

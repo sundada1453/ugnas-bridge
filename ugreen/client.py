@@ -218,8 +218,8 @@ class UgosClient:
 
 if __name__ == "__main__":
     cred = os.environ.get("DSH_SECRET_NAS_DHADMIN_PASS") or ""
-    c = UgosClient(os.environ.get("UGOS_BASE", "https://sunjiawei1453.cn91.ug.link"))
-    d = c.login("dhadmin", cred)
+    c = UgosClient(os.environ.get("UGOS_BASE", "https://your-alias.ug.link"))
+    d = c.login(os.environ.get("UGOS_USER", "admin"), cred)
     print(json.dumps({k: d.get(k) for k in ("username", "nas_name", "model", "system_version", "uid")},
                      ensure_ascii=False))
     print("token", mask(c._token))

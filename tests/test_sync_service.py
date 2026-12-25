@@ -57,7 +57,7 @@ def test_plan_and_apply_v1_snapshot():
         {"state": "new", "only_name": "ugnas-9999", "port": 9999, "new": {"title": "x"}},
     ]
     cli = FakeClient()
-    svc = SyncService(cli, bridge_base="http://1.94.204.44:8770", key="K", panel=FakePanel())
+    svc = SyncService(cli, bridge_base="http://198.51.100.10:8770", key="K", panel=FakePanel())
     plan = svc.plan(rows, selected={"ugnas-8080", "ugnas-7050", "ugnas-9208", "ugnas-9820"},
                     dispose={"ugnas-9208": "trash", "ugnas-9820": "delete"})
     assert plan.total_selected() == 4
@@ -68,7 +68,7 @@ def test_plan_and_apply_v1_snapshot():
     snap = json.load(open(res["snapshot"], encoding="utf-8"))
     assert set(snap.keys()) >= {"ts", "service_base", "changed"}
     rec = snap["changed"]["ugnas-7050"]
-    assert rec["new_url"] == "http://1.94.204.44:8770/open/7050?k=K", rec
+    assert rec["new_url"] == "http://198.51.100.10:8770/open/7050", rec
     assert rec["old_url"] == "https://old/7050" and rec["old_title"] == "旧标题", rec
     # 回滚用 old_url + 标题/分组
     rb = svc.rollback(res["snapshot"])
@@ -143,7 +143,7 @@ def test_rollback_create_deletes_card():
     rows = [{"state": "new", "only_name": "ugnas-7777", "port": 7777, "new": {"title": "qa-app"}}]
     cli = FakeClient()
     panel = FakePanel(ids={"ugnas-7777": 77})
-    svc = SyncService(cli, bridge_base="http://1.94.204.44:8770", key="K", panel=panel)
+    svc = SyncService(cli, bridge_base="http://198.51.100.10:8770", key="K", panel=panel)
     plan = svc.plan(rows, selected=["ugnas-7777"])
     res = svc.apply(plan, cards={})
     assert res["ok"] == 1, res

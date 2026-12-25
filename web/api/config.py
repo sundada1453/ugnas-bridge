@@ -35,6 +35,8 @@ _FIELDS = {
     "sunpanel": ("base", "token"),
     "sunpanel_admin": ("user", "cred"),
     "health": ("host",),
+    # 2026-12-11 公网化：open_code = 应用直达访问码（入库前哈希）；public_base = 对外入口地址
+    "net": ("open_code", "public_base"),
 }
 
 DEVICE_V22_HINT = "多设备接入将在 v2.2 开放（本期只预留结构，不做真接入）"
@@ -92,7 +94,7 @@ def get_all():
     out = {}
     for k, fields in _FIELDS.items():
         v = get_cfg(k) or {}
-        out[k] = {f: ("***" if f in ("cred", "token") and v.get(f) else v.get(f) or "") for f in fields}
+        out[k] = {f: ("***" if f in ("cred", "token", "open_code") and v.get(f) else v.get(f) or "") for f in fields}
     return out
 
 
@@ -101,7 +103,16 @@ async def set_cfg(kind: str, request: Request):
     if kind not in _FIELDS:
         return JSONResponse({"success": False, "error": "unknown config"}, status_code=400)
     body = await request.json()
-    put_cfg(kind, body or {})
+    body = dict(body or {})
+    # 访问码以明文提交，入库前哈希；已是 pbkdf2 串则原样写入
+    if kind == "net" and body.get("open_code"):
+        code = str(body["open_code"])
+        if not code.startswith("pbkdf2$"):
+            if len(code) < 6:
+                return JSONResponse({"success": False, "error": "访问码至少 6 位"}, status_code=400)
+            from web import security as _sec
+            body["open_code"] = _sec.hash_pw(code)
+    put_cfg(kind, body)
     audit("config.set", kind)
     return {"success": True}
 

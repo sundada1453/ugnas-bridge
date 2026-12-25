@@ -7,12 +7,12 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from sunpanel.ownership import classify_items, classify_url, parse_open_url  # noqa: E402
 
-BASE = "http://1.94.204.44:8770"
+BASE = "http://198.51.100.10:8770"
 KEY = "testkey123"
 
 
 def test_parse_open_url():
-    assert parse_open_url("http://1.94.204.44:8770/open/5244?k=x") == 5244
+    assert parse_open_url("http://198.51.100.10:8770/open/5244?k=x") == 5244
     assert parse_open_url("https://" + "nas.example.com" + "/open/" + str(8080) + "/?k=x") == 8080
     assert parse_open_url("https://my.zerotier.com/") is None
     assert parse_open_url("http://evil.com/openlist/1") is None
@@ -32,7 +32,7 @@ def test_unmanaged_external_url():
     assert not r["managed"], r
     r = classify_url("http://other-host:8770/open/5244", BASE, KEY)
     assert not r["managed"], r  # 同路径但指向别的实例
-    r = classify_url("http://1.94.204.44:9999/open/5244", BASE, KEY)
+    r = classify_url("http://198.51.100.10:9999/open/5244", BASE, KEY)
     assert not r["managed"], r  # 端口不同
     print("test_unmanaged_external_url PASS")
 

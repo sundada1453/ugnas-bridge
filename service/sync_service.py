@@ -89,8 +89,8 @@ class SyncService:
     def open_url(self, port: int) -> str:
         if not self.bridge_base:
             return ""
-        q = f"?k={self.key}" if self.key else ""
-        return f"{self.bridge_base}/open/{port}{q}"
+        # 2026-12-11 公网化：不再把全站口令写进卡片 URL（改走 dsb_open 访问票）
+        return f"{self.bridge_base}/open/{port}"
 
     # ---------- 计划 ----------
     def plan(self, diff_rows, selected, dispose: Optional[Dict[str, str]] = None,

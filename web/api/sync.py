@@ -489,7 +489,7 @@ def _do_adopt(body: dict):
     bridge = os.environ.get("UGNAS_BRIDGE_BASE", "")
     key = os.environ.get("UGNAS_BRIDGE_KEY", "")
     only_name = f"ugnas-{port}"
-    url = f"{bridge.rstrip('/')}/open/{port}" + (f"?k={key}" if key else "")
+    url = f"{bridge.rstrip('/')}/open/{port}"
     cli = SunPanelClient(sp["base"], sp["token"])
     svc = SyncService(cli, bridge_base=bridge, key=key)
     plan = svc.plan([{"state": "new", "only_name": only_name, "port": port,
@@ -536,7 +536,7 @@ def _do_adopt_stale(body: dict):
             continue
         if only and on not in only:
             continue
-        url = f"{bridge.rstrip('/')}/open/{port}" + (f"?k={key}" if key else "")
+        url = f"{bridge.rstrip('/')}/open/{port}"
         try:
             cli.update_item(on, url=url)
             fixed.append({"only_name": on, "port": port, "url": url.split("?")[0]})

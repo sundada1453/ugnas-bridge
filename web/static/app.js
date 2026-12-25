@@ -492,7 +492,7 @@ async function _loadDashboard() {
       <div class="ov-foot"><span><span class="dot ${(h.body && h.body.configured && h.body.configured.sunpanel) ? 'g' : 'off'}"></span> 四态同步就绪</span><button type="button" class="btn-link" id="goSync4">同步 ›</button></div>
     </div>
     <div class="ov-card">
-      <div class="ov-top"><span class="ov-label">桥接与端口探测</span><span class="ov-sub">v${esc((h.body && h.body.version) || '2.1.0')} · ${interval}s</span></div>
+      <div class="ov-top"><span class="ov-label">桥接与端口探测</span><span class="ov-sub">v${esc((h.body && h.body.version) || '2.1.1')} · ${interval}s</span></div>
       <div class="ov-main"><span class="ov-val">${upTotal == null ? '—' : upN}<span class="den">${upTotal == null ? '' : ' / ' + upTotal}</span></span><span class="ov-cap">${upTotal == null ? '未探测' : `可达率 ${healthPct}%`}</span></div>
       <div class="ov-bar"><i class="${downRows.length ? 'a' : 'g'}" style="width:${upTotal == null ? 0 : healthPct}%"></i></div>
       <div class="ov-foot"><span><span class="dot ${h.body && h.body.ok ? (downRows.length ? 'a' : 'g') : 'r'}"></span> ${h.body && h.body.ok ? '服务运行中' : '离线'}</span><span class="tnum">${lastCheck}</span></div>

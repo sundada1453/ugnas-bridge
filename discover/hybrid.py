@@ -34,8 +34,8 @@ def nas_listening_ports() -> set[int]:
 
 
 def main():
-    c = UgosClient(os.environ.get("UGOS_BASE", "https://sunjiawei1453.cn91.ug.link"))
-    info = c.login("dhadmin", os.environ["DSH_SECRET_NAS_DHADMIN_PASS"])
+    c = UgosClient(os.environ.get("UGOS_BASE", "https://your-alias.ug.link"))
+    info = c.login(os.environ.get("UGOS_USER", "admin"), os.environ.get("UGOS_PASS", ""))
     g = UgosDocker(c)
     ex = ContainerExec(c)
     listen = nas_listening_ports()

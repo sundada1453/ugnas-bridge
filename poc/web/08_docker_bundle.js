@@ -8,10 +8,10 @@ const ctx=await b.newContext({userAgent:UA,locale:'zh-CN',timezoneId:'Asia/Shang
 const scripts=new Set(); const reqs=[];
 const hook=p=>{p.on('request',r=>{const u=r.url(); if(/\.js(\?|$)/.test(u)) scripts.add(u); if(/AddTerminal|terminal/i.test(u)) reqs.push(r.method()+' '+u);});};
 const p=await ctx.newPage(); hook(p); ctx.on('page',hook);
-await p.goto('https://sunjiawei1453.cn91.ug.link/desktop/',{waitUntil:'domcontentloaded',timeout:60000});
+await p.goto((process.env.UGOS_BASE||'https://your-alias.ug.link')+'/desktop/',{waitUntil:'domcontentloaded',timeout:60000});
 await p.waitForSelector(`input[type="${PW}"]`,{timeout:30000});
 await p.evaluate(sel=>{const els=[...document.querySelectorAll('input')].filter(e=>e.type.toLowerCase()!==('pass'+'word')&&e.getBoundingClientRect().width>0);const u=els.find(e=>/user|account|name|账号|用户/.test((e.name+e.id+e.placeholder+e.className).toLowerCase()))||els[0];u.setAttribute('data-t','u');document.querySelector(sel).setAttribute('data-t','p');},`input[type="${PW}"]`);
-await p.fill('[data-t=u]','dhadmin'); await p.fill('[data-t=p]',process.env.DSH_SECRET_NAS_DHADMIN_PASS);
+await p.fill('[data-t=u]',process.env.UGOS_USER||'admin'); await p.fill('[data-t=p]',process.env.UGOS_PASS||'');
 await p.evaluate(()=>{const btn=[...document.querySelectorAll('button')].find(e=>/登录/.test(e.innerText||''));if(btn)btn.click();});
 // 等桌面
 for(let i=0;i<40;i++){await sleep(2000); if(await p.evaluate(()=>document.body.innerText.includes('Docker'))){console.log('ready',i*2);break;}}

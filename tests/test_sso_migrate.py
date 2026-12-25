@@ -115,7 +115,7 @@ def test_rollback_rejects_poisoned_snapshot():
     """QA37 P1-2：快照 URL host 与 UGNAS_BRIDGE_BASE 不符 → 拒绝执行且不写面板。"""
     import web.api.sso as sso
     _setup([])
-    os.environ["UGNAS_BRIDGE_BASE"] = "http://1.94.204.44:8770"
+    os.environ["UGNAS_BRIDGE_BASE"] = "http://198.51.100.10:8770"
     # 伪造污染快照（fixture host 1.2.3.4 与基址不符），放在隔离目录的 state/ 下
     os.makedirs("state", exist_ok=True)
     with open("state/sso-migrate-snapshot-9999999999.json", "w") as f:
@@ -185,7 +185,7 @@ def test_disabled_flag_expect_original():
     rows = diff([app], [card], evidence=Evidence(live_ports={5244}))
     assert rows and rows[0].state == "same", rows[0].state
     svc = SyncService(type("C", (), {}), bridge_base="http://b", key="k")
-    assert svc.open_url(5244) == "http://b/open/5244?k=k"  # disabled：无映射，原端口形态
+    assert svc.open_url(5244) == "http://b/open/5244"  # disabled：无映射，原端口形态
     print("test_disabled_flag_expect_original PASS")
 
 

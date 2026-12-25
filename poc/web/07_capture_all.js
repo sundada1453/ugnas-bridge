@@ -1,6 +1,6 @@
 const { chromium } = require('playwright-core');
 const fs=require('fs'),path=require('path');
-const BASE='https://sunjiawei1453.cn91.ug.link';
+const BASE = process.env.UGOS_BASE || 'https://your-alias.ug.link';
 const UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const PW='pass'+'word';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -13,7 +13,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const need=await page.evaluate(sel=>!!document.querySelector(sel),`input[type="${PW}"]`);
   if(need){
     await page.evaluate(sel=>{const els=[...document.querySelectorAll('input')].filter(e=>e.type.toLowerCase()!=='${PW}'&&e.getBoundingClientRect().width>0);const u=els.find(e=>/user|account|name|账号|用户/.test(`${e.name}${e.id}${e.placeholder}${e.className}`.toLowerCase()))||els[0];u.setAttribute('data-ug-test','user');document.querySelector(sel).setAttribute('data-ug-test','pwd');},`input[type="${PW}"]`);
-    await page.fill('[data-ug-test=user]','dhadmin'); await page.fill('[data-ug-test=pwd]',process.env.DSH_SECRET_NAS_DHADMIN_PASS);
+    await page.fill('[data-ug-test=user]',process.env.UGOS_USER||'admin'); await page.fill('[data-ug-test=pwd]',process.env.UGOS_PASS||'');
     await page.evaluate(()=>{const btn=[...document.querySelectorAll('button')].find(e=>/登录/.test(e.innerText||''));if(btn)btn.click();});
   }
   // 等桌面出现 Docker 文案

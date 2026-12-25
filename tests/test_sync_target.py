@@ -84,7 +84,7 @@ def test_adopt_uses_target_group():
     assert res["ok"] == 1 and res["fail"] == 0, res
     call = svc.client.calls[-1]
     assert call[0] == "create" and call[1] == "ugnas-8900" and call[2] == "登录 Peach", call
-    assert call[3] == "http://b:8770/open/8900?k=K" and call[4] == 6, call
+    assert call[3] == "http://b:8770/open/8900" and call[4] == 6, call
     print("test_adopt_uses_target_group PASS", call)
 
 

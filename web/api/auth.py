@@ -18,7 +18,13 @@ def setup_status():
     return {"needs_setup": not security.admin_exists()}
 
 
-def _do_setup(pw: str):
+def _https(request: Request) -> bool:
+    """公网化（2026-12-11）：反代后看 X-Forwarded-Proto，https 会话 cookie 加 Secure。"""
+    proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+    return proto == "https" or request.url.scheme == "https"
+
+
+def _do_setup(pw: str, secure: bool = False):
     if security.admin_exists():
         return JSONResponse({"ok": False, "error": "管理口令已初始化，请直接登录"}, status_code=409)
     if len(pw) < 8:
@@ -26,7 +32,8 @@ def _do_setup(pw: str):
     security.set_admin(pw)
     tok = security.create_session()
     resp = JSONResponse({"ok": True})
-    resp.set_cookie(security.COOKIE, tok, httponly=True, samesite="lax", max_age=security.SESSION_TTL)
+    resp.set_cookie(security.COOKIE, tok, httponly=True, samesite="lax",
+                    max_age=security.SESSION_TTL, secure=secure)
     return resp
 
 
@@ -36,15 +43,16 @@ async def setup(request: Request):
     import anyio.to_thread
     body = await request.json()
     pw = (body or {}).get(PW, "")
-    return await anyio.to_thread.run_sync(lambda: _do_setup(pw))
+    return await anyio.to_thread.run_sync(lambda: _do_setup(pw, _https(request)))
 
 
-def _do_login(pw: str):
+def _do_login(pw: str, secure: bool = False):
     if not security.verify_admin(pw):
         return JSONResponse({"ok": False, "error": "口令错误"}, status_code=401)
     tok = security.create_session()
     resp = JSONResponse({"ok": True})
-    resp.set_cookie(security.COOKIE, tok, httponly=True, samesite="lax", max_age=security.SESSION_TTL)
+    resp.set_cookie(security.COOKIE, tok, httponly=True, samesite="lax",
+                    max_age=security.SESSION_TTL, secure=secure)
     return resp
 
 
@@ -53,7 +61,7 @@ async def login(request: Request):
     import anyio.to_thread
     body = await request.json()
     pw = (body or {}).get(PW, "")
-    return await anyio.to_thread.run_sync(lambda: _do_login(pw))
+    return await anyio.to_thread.run_sync(lambda: _do_login(pw, _https(request)))
 
 
 @router.post("/logout")

@@ -23,8 +23,8 @@ def test_probe_host_falls_back_to_sunpanel():
 
 
 def test_explicit_health_host_wins():
-    put_cfg("health", {"host": "192.168.5.10"})
-    assert HealthService().probe_host() == "192.168.5.10"
+    put_cfg("health", {"host": "192.168.1.10"})
+    assert HealthService().probe_host() == "192.168.1.10"
     delete_cfg("health")
     delete_cfg("sunpanel")
     assert HealthService().probe_host() == ""

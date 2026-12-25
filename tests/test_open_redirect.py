@@ -18,7 +18,7 @@ init_db()
 
 from fastapi import HTTPException  # noqa: E402
 
-DOMAIN = "cn91.ugdocker.link"
+DOMAIN = "demo.ugdocker.link"
 
 
 class FakeUgos:
@@ -47,12 +47,13 @@ def _install(monkeypatch, urls):
     monkeypatch.setattr(op, "get_cfg", lambda k: {"base": "http://ug", "user": "u", "cred": "p"}
                         if k == "ugreen" else None)
     monkeypatch.setattr(op, "_sso_enabled", lambda: True)
+    monkeypatch.setattr(op, "_auth_ok", lambda r: True)
     monkeypatch.setattr(op.time, "sleep", FakeUgos.sleeps.append)
     monkeypatch.delenv("UGNAS_BRIDGE_KEY", raising=False)
     return op
 
 
-REQ = lambda: type("R", (), {"query_params": {}, "cookies": {}})()
+REQ = lambda: type("R", (), {"query_params": {}, "cookies": {}, "headers": {}, "client": None})()
 
 
 def test_correct_subdomain_redirects_immediately(monkeypatch):

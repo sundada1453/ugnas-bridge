@@ -2,7 +2,7 @@
 const { chromium } = require('playwright-core');
 const fs = require('fs');
 const path = require('path');
-const BASE = 'https://sunjiawei1453.cn91.ug.link';
+const BASE = process.env.UGOS_BASE || 'https://your-alias.ug.link';
 const OUT = path.resolve(__dirname, '../../logs');
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const PW = 'pass' + 'word';
@@ -28,7 +28,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       const u = els.find(el => /user|account|name|账号|用户/.test(`${el.name}${el.id}${el.placeholder}${el.className}`.toLowerCase())) || els[0];
       u.setAttribute('data-ug-test', 'user'); document.querySelector(sel).setAttribute('data-ug-test', 'pwd');
     }, PW_SEL);
-    await page.fill('[data-ug-test=user]', 'dhadmin');
+    await page.fill('[data-ug-test=user]', process.env.UGOS_USER || 'admin');
     await page.fill('[data-ug-test=pwd]', process.env.DSH_SECRET_NAS_DHADMIN_PASS);
     await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(el => /登录/.test(el.innerText || '')); if (b) b.click(); });
     await sleep(7000);

@@ -12,8 +12,8 @@ V1_PORTS = {5244:"openlist",7050:"alist",6806:"siyuan",8097:"Emby",28090:"embyx"
 10001:"tencent-game-acc",10100:"opencodex-proxy",18082:"claude-code-proxy"}
 
 def main():
-    c = UgosClient(os.environ.get("UGOS_BASE", "https://sunjiawei1453.cn91.ug.link"))
-    info = c.login("dhadmin", os.environ["DSH_SECRET_NAS_DHADMIN_PASS"])
+    c = UgosClient(os.environ.get("UGOS_BASE", "https://your-alias.ug.link"))
+    info = c.login(os.environ.get("UGOS_USER", "admin"), os.environ.get("UGOS_PASS", ""))
     gu = UgosDocker(c)
     t0=time.time()
     containers = gu.discover(with_detail=True)

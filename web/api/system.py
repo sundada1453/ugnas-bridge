@@ -50,7 +50,7 @@ def _merge_cfg(kind: str, body: dict) -> dict:
 @router.get("/health")
 def health():
     import os
-    return {"ok": True, "version": "2.1.0", "service": "ugnas-bridge",
+    return {"ok": True, "version": "2.1.1", "service": "ugnas-bridge",
             "health_interval": int(os.environ.get("UGNAS_HEALTH_INTERVAL", "300")),
             "configured": {"ugreen": _cfg("ugreen"), "sunpanel": _cfg("sunpanel"),
                            "health": _health_configured()}}
