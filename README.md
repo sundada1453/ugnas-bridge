@@ -193,8 +193,21 @@ web/         FastAPI 服务、安全认证（会话与 dsb_open 访问票）及�
 deploy/      docker-compose.yml、install.sh 与 systemd unit
 scripts/     verify.py 等自检脚本
 tests/       单元测试与回归用例
-docs/        设计、适配与历史验证文档（部分含开发期测试记录）
+docs/        设计、二开指南、适配与历史验证文档（部分含开发期测试记录）
+              - DEVELOPER-GUIDE.md：二次开发与第三方导航页对接指南
+              - 36-扩展架构与插件化设计.md：多扩展点插件化规划
 ```
+
+## 二次开发与对接其他导航页
+
+- **零改代码接任意导航页**（Homepage、Dashy、Homer、Heimdall、Homarr、1Panel 等）：卡片地址填 `<UGNAS_BRIDGE_BASE>/open/<端口>`（子路径可加 `?p=/ui`），先在管理台跑一次「一键发现」或「手动绑定端口」把端口纳入白名单即可免登录直达；也可通过 `GET /api/apps` 拉取应用列表，并直接复用 `GET /icons/app-<port>.png`（或 `.svg`）图标地址。
+- **接入新导航页自动同步与回滚**：四态引擎（`sunpanel/diff.py`）、URL 归属隔离（`sunpanel/ownership.py`）、图标管线（`sunpanel/icon.py`）和快照回滚（`service/sync_service.py`）均与面板解耦，只需实现薄适配器并接入 `web/api/config.py` 与 `web/api/sync.py`。
+- **轻量定制入口**：新增应用落地子路径改 `web/api/open.py` 的 `ENTRY_PATHS`；新增图标别名改 `sunpanel/icon.py` 的 `ALIASES`。
+
+完整步骤、接口契约、YAML 文件型导航页示例与开发红线请看：
+
+- [二次开发与第三方导航页对接指南（docs/DEVELOPER-GUIDE.md）](docs/DEVELOPER-GUIDE.md)
+- [扩展架构与插件化设计（docs/36-扩展架构与插件化设计.md）](docs/36-扩展架构与插件化设计.md)
 
 ## 常见问题
 
